@@ -1,4 +1,4 @@
-const CACHE_NAME = 'penjualan-catatan-titipan-v2';
+const CACHE_NAME = 'penjualan-catatan-titipan-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
