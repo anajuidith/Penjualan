@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catatan Titipan Kue - Ma lilis & Mince</title>
+    <title>Penjualan - Catatan Titipan</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#ed741b">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,6 +49,16 @@
         }
     </script>
     <style>
+        /* Fallback styling agar tetap rapi jika tanpa paket data / CDN offline */
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        button, input {
+            font-family: inherit;
+        }
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -61,8 +71,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
 
-    <!-- Layar Login Akun (Muncul Sebelum Masuk) -->
-    <div id="authGateView" class="flex-1 flex items-center justify-center p-4">
+    <!-- Layar Login Akun (Disembunyikan awal agar tidak berkedip saat sesi aktif) -->
+    <div id="authGateView" class="hidden flex-1 items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 border border-slate-200/90 shadow-lg space-y-5">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center shadow-xs shrink-0">
@@ -101,8 +111,8 @@
         </div>
     </div>
 
-    <!-- Kontainer Utama Aplikasi (Tampil Setelah Login) -->
-    <div id="appShell" class="hidden flex-1 flex-col">
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="appShell" class="flex-1 flex-col">
 
         <!-- Top Header & Navigation -->
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
@@ -114,7 +124,7 @@
                         </div>
                         <div class="min-w-0">
                             <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">Penjualan</h1>
-                            <p id="activeAccountLabel" class="text-[11px] text-slate-500 truncate"></p>
+                            <p id="activeAccountLabel" class="text-[11px] text-slate-500 truncate">Mode Offline / Lokal</p>
                         </div>
                     </div>
 
@@ -122,7 +132,7 @@
                     <div class="flex items-center gap-2 shrink-0">
                         <span id="syncStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-medium">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Tersinkron
+                            Siap Dipakai
                         </span>
                         <button type="button" id="btnOpenLedger" onclick="toggleView('ledger')" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 border border-amber-200/80 font-semibold text-xs sm:text-sm transition-colors touch-manipulation">
                             <i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i>
@@ -133,9 +143,9 @@
                             <i data-lucide="settings-2" class="w-4 h-4 text-brand-600"></i>
                             <span class="hidden sm:inline">Kelola Produk</span>
                         </button>
-                        <button type="button" onclick="handleLogout()" title="Keluar akun" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold text-xs transition-colors touch-manipulation">
+                        <button type="button" id="btnAuthAction" onclick="handleHeaderAuthAction()" title="Akun" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold text-xs transition-colors touch-manipulation">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">Keluar</span>
+                            <span id="authActionText" class="hidden sm:inline">Keluar</span>
                         </button>
                     </div>
                 </div>
@@ -145,27 +155,19 @@
         <!-- Main Content Area: Halaman Input Stok & Penjualan -->
         <main id="mainTrackerView" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
 
-            <!-- Two Reseller Tabs -->
-            <section id="resellerTabsWrapper" class="bg-white p-2 rounded-2xl border border-slate-200/90 shadow-xs grid grid-cols-2 gap-2.5">
-                <button type="button" id="tab-malilis" onclick="switchTab('malilis')" class="relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
-                        <span>Ma lilis</span>
-                    </div>
-                    <span id="badge-malilis" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 hidden">Rp 0</span>
-                </button>
-
-                <button type="button" id="tab-mince" onclick="switchTab('mince')" class="relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-                        <span>Mince</span>
-                    </div>
-                    <span id="badge-mince" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 hidden">Rp 0</span>
-                </button>
+            <!-- Daftar Tab Reseller + Tombol Tambah Reseller -->
+            <section class="bg-white p-2 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+                <div id="resellerTabsContainer" class="flex flex-wrap items-center gap-2"></div>
+                <div class="flex justify-end px-1">
+                    <button type="button" onclick="openAddResellerModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/80 font-semibold text-xs transition-colors touch-manipulation">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>+ Tambah Reseller</span>
+                    </button>
+                </div>
             </section>
 
             <!-- Banner Informasi Sederhana & Tombol Reset -->
-            <section class="bg-white rounded-2xl px-4 py-3.5 sm:px-5 border border-slate-200/90 shadow-xs flex items-center justify-between gap-3">
+            <section class="bg-white rounded-2xl px-4 py-3.5 sm:px-5 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
@@ -176,10 +178,16 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="confirmResetQuantities()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200/80 transition-colors touch-manipulation">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span>Reset Hari Baru</span>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnRestoreHiddenProducts" onclick="restoreHiddenProductsForActiveReseller()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors touch-manipulation">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        <span>Tampilkan Produk Tersembunyi</span>
+                    </button>
+                    <button type="button" onclick="confirmResetQuantities()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200/80 transition-colors touch-manipulation">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Reset Hari Baru</span>
+                    </button>
+                </div>
             </section>
 
             <!-- Desktop Table Header -->
@@ -203,7 +211,7 @@
                     </div>
                     <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        Tersimpan lokal & tersinkron ke akun
+                        Tersimpan lokal & tersinkron saat online
                     </span>
                 </div>
 
@@ -260,11 +268,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
-                    <button type="button" id="filter-all" onclick="setLedgerFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-xs">Semua</button>
-                    <button type="button" id="filter-malilis" onclick="setLedgerFilter('malilis')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800">Ma lilis</button>
-                    <button type="button" id="filter-mince" onclick="setLedgerFilter('mince')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800">Mince</button>
-                </div>
+                <div id="ledgerFilterContainer" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto"></div>
             </section>
 
             <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -322,7 +326,7 @@
                     <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
                         <div>
                             <h3 id="journalHeading" class="font-display font-bold text-sm sm:text-base text-slate-900">Jurnal Harian (Semua Tanggal)</h3>
-                            <p class="text-[11px] text-slate-500">Klik baris catatan untuk melihat rincian kue</p>
+                            <p class="text-[11px] text-slate-500">Klik baris catatan untuk melihat rincian atau ubah tanggal</p>
                         </div>
                     </div>
 
@@ -332,7 +336,40 @@
         </main>
     </div>
 
-    <!-- Modal Detail Catatan Buku Besar -->
+    <!-- Modal Tambah Reseller -->
+    <div id="addResellerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-900">Tambah Reseller Baru</h3>
+                </div>
+                <button type="button" onclick="closeAddResellerModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddReseller(event)" class="space-y-3">
+                <div>
+                    <label for="newResellerName" class="block text-xs font-semibold text-slate-600 mb-1">Nama Reseller</label>
+                    <input type="text" id="newResellerName" required placeholder="Contoh: Bu Ani"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddResellerModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold">
+                        Simpan Reseller
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail & Edit Tanggal Catatan Buku Besar -->
     <div id="ledgerDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
@@ -344,7 +381,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div id="detailModalBody" class="p-5 overflow-y-auto space-y-2.5 flex-1 text-sm"></div>
+            <div id="detailModalBody" class="p-5 overflow-y-auto space-y-4 flex-1 text-sm"></div>
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
                 <button type="button" id="btnDeleteLedgerEntry" class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-2 rounded-xl hover:bg-rose-50 transition-colors">
                     <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Catatan
@@ -472,17 +509,18 @@
             { id: 'p_peyek', name: 'Peyek', price: 2500 }
         ];
 
-        const RESELLERS = {
-            malilis: { id: 'malilis', name: 'Ma lilis' },
-            mince: { id: 'mince', name: 'Mince' }
-        };
+        const DEFAULT_RESELLERS = [
+            { id: 'malilis', name: 'Ma lilis' },
+            { id: 'mince', name: 'Mince' }
+        ];
 
         let appState = {
             activeTab: 'malilis',
+            resellers: JSON.parse(JSON.stringify(DEFAULT_RESELLERS)),
             products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
             records: {
-                malilis: { items: {} },
-                mince: { items: {} }
+                malilis: { items: {}, hiddenProductIds: [] },
+                mince: { items: {}, hiddenProductIds: [] }
             },
             ledger: []
         };
@@ -499,40 +537,68 @@
         let unsubscribeFirestore = null;
         let isApplyingRemoteSnapshot = false;
 
+        function getResellerMap() {
+            const map = {};
+            (appState.resellers || []).forEach(r => {
+                map[r.id] = r;
+            });
+            return map;
+        }
+
+        function ensureResellerRecord(resellerId) {
+            if (!appState.records[resellerId]) {
+                appState.records[resellerId] = { items: {}, hiddenProductIds: [] };
+            }
+            if (!appState.records[resellerId].items) {
+                appState.records[resellerId].items = {};
+            }
+            if (!Array.isArray(appState.records[resellerId].hiddenProductIds)) {
+                appState.records[resellerId].hiddenProductIds = [];
+            }
+            return appState.records[resellerId];
+        }
+
         function normalizeState(parsed) {
+            const resellers = Array.isArray(parsed?.resellers) && parsed.resellers.length > 0
+                ? parsed.resellers
+                : JSON.parse(JSON.stringify(DEFAULT_RESELLERS));
+
+            const records = {};
+            resellers.forEach(r => {
+                const rec = parsed?.records?.[r.id] || {};
+                records[r.id] = {
+                    items: rec.items || {},
+                    hiddenProductIds: Array.isArray(rec.hiddenProductIds) ? rec.hiddenProductIds : []
+                };
+            });
+
+            const activeValid = resellers.some(r => r.id === parsed?.activeTab);
             return {
-                activeTab: parsed?.activeTab === 'mince' ? 'mince' : 'malilis',
+                activeTab: activeValid ? parsed.activeTab : resellers[0].id,
+                resellers,
                 products: Array.isArray(parsed?.products) && parsed.products.length > 0
                     ? parsed.products
                     : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
-                records: {
-                    malilis: { items: parsed?.records?.malilis?.items || {} },
-                    mince: { items: parsed?.records?.mince?.items || {} }
-                },
+                records,
                 ledger: Array.isArray(parsed?.ledger) ? parsed.ledger : []
             };
         }
 
         function hasMeaningfulData(stateObj) {
-            const hasCustomProducts = Array.isArray(stateObj?.products) && stateObj.products.length > 0;
             const hasLedger = Array.isArray(stateObj?.ledger) && stateObj.ledger.length > 0;
-            const malilisHasItems = Object.values(stateObj?.records?.malilis?.items || {}).some(
-                v => (parseInt(v?.brought, 10) || 0) > 0 || (parseInt(v?.leftover, 10) || 0) > 0
+            const anyItem = Object.values(stateObj?.records || {}).some(rec =>
+                Object.values(rec?.items || {}).some(
+                    v => (parseInt(v?.brought, 10) || 0) > 0 || (parseInt(v?.leftover, 10) || 0) > 0
+                )
             );
-            const minceHasItems = Object.values(stateObj?.records?.mince?.items || {}).some(
-                v => (parseInt(v?.brought, 10) || 0) > 0 || (parseInt(v?.leftover, 10) || 0) > 0
-            );
-            return hasLedger || malilisHasItems || minceHasItems || hasCustomProducts;
+            const hasExtraReseller = Array.isArray(stateObj?.resellers) && stateObj.resellers.length > 2;
+            return hasLedger || anyItem || hasExtraReseller;
         }
 
         function loadLocalState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    appState = normalizeState(JSON.parse(saved));
-                } else {
-                    appState = normalizeState({});
-                }
+                appState = normalizeState(saved ? JSON.parse(saved) : {});
             } catch (e) {
                 console.error('Gagal memuat data dari localStorage:', e);
                 appState = normalizeState({});
@@ -574,8 +640,7 @@
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true }).then(() => {
                 setSyncBadgeText('Tersinkron');
-            }).catch((err) => {
-                console.error('Gagal sinkron ke Firestore:', err);
+            }).catch(() => {
                 setSyncBadgeText('Mode Offline', true);
             });
         }
@@ -598,25 +663,42 @@
                     isApplyingRemoteSnapshot = false;
                     setSyncBadgeText('Tersinkron');
                 } else {
-                    // Jika akun di Firestore masih kosong, unggah data lokal yang sudah ada agar tidak hilang
                     if (hasMeaningfulData(appState)) {
                         docRef.set({
                             ...appState,
                             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                         }, { merge: true }).then(() => {
                             setSyncBadgeText('Tersinkron');
-                            showToast('Data lama berhasil disinkronkan ke akun!');
+                            showToast('Data lama disinkronkan ke akun!');
                         }).catch(() => {
                             setSyncBadgeText('Mode Offline', true);
                         });
                     }
                     renderApp();
                 }
-            }, (err) => {
-                console.error('Error listener Firestore:', err);
+            }, () => {
                 setSyncBadgeText('Mode Offline', true);
                 renderApp();
             });
+        }
+
+        function showAuthGate() {
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('flex');
+            const authGate = document.getElementById('authGateView');
+            authGate.classList.remove('hidden');
+            authGate.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function showMainApp() {
+            const authGate = document.getElementById('authGateView');
+            authGate.classList.add('hidden');
+            authGate.classList.remove('flex');
+            const appShell = document.getElementById('appShell');
+            appShell.classList.remove('hidden');
+            appShell.classList.add('flex');
+            renderApp();
         }
 
         function handleLogin(event) {
@@ -645,18 +727,22 @@
             });
         }
 
-        function handleLogout() {
-            openConfirmDialog(
-                'Keluar dari Akun?',
-                'Data tetap aman tersimpan di akun dan perangkat ini. Anda perlu login kembali untuk menyinkronkan perubahan baru.',
-                () => {
-                    if (unsubscribeFirestore) {
-                        unsubscribeFirestore();
-                        unsubscribeFirestore = null;
+        function handleHeaderAuthAction() {
+            if (currentUser) {
+                openConfirmDialog(
+                    'Keluar dari Akun?',
+                    'Data tetap aman di akun dan perangkat ini.',
+                    () => {
+                        if (unsubscribeFirestore) {
+                            unsubscribeFirestore();
+                            unsubscribeFirestore = null;
+                        }
+                        auth.signOut();
                     }
-                    auth.signOut();
-                }
-            );
+                );
+            } else {
+                showAuthGate();
+            }
         }
 
         // =========================================================================
@@ -677,34 +763,106 @@
         }
 
         // =========================================================================
-        // 3. NAVIGASI TAB & RENDER TAMPILAN UTAMA
+        // 3. RESELLER & NAVIGASI TAB
         // =========================================================================
+        function openAddResellerModal() {
+            document.getElementById('newResellerName').value = '';
+            const modal = document.getElementById('addResellerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAddResellerModal() {
+            const modal = document.getElementById('addResellerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddReseller(event) {
+            event.preventDefault();
+            const input = document.getElementById('newResellerName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const newId = 'r_' + Date.now();
+            appState.resellers.push({ id: newId, name });
+            appState.records[newId] = { items: {}, hiddenProductIds: [] };
+            appState.activeTab = newId;
+
+            saveState();
+            closeAddResellerModal();
+            renderApp();
+            showToast(`Reseller "${name}" ditambahkan!`);
+        }
+
         function switchTab(resellerId) {
             appState.activeTab = resellerId;
             saveState();
             renderApp();
         }
 
+        function renderResellerTabs() {
+            const container = document.getElementById('resellerTabsContainer');
+            const palette = [
+                { dot: 'bg-brand-500', active: 'border-brand-500 bg-brand-50 text-brand-900', badge: 'bg-brand-100 text-brand-800' },
+                { dot: 'bg-sky-500', active: 'border-sky-500 bg-sky-50 text-sky-900', badge: 'bg-sky-100 text-sky-800' },
+                { dot: 'bg-emerald-500', active: 'border-emerald-500 bg-emerald-50 text-emerald-900', badge: 'bg-emerald-100 text-emerald-800' },
+                { dot: 'bg-purple-500', active: 'border-purple-500 bg-purple-50 text-purple-900', badge: 'bg-purple-100 text-purple-800' }
+            ];
+
+            container.innerHTML = appState.resellers.map((reseller, idx) => {
+                const isActive = appState.activeTab === reseller.id;
+                const styleSet = palette[idx % palette.length];
+                const totals = calculateResellerTotals(reseller.id);
+
+                const btnClass = isActive
+                    ? `flex-1 min-w-[8.5rem] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 px-3.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all border-2 ${styleSet.active} shadow-xs`
+                    : 'flex-1 min-w-[8.5rem] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 px-3.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all border-2 border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200/70';
+
+                return `
+                    <button type="button" onclick="switchTab('${reseller.id}')" class="${btnClass}">
+                        <span class="flex items-center gap-1.5 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full ${styleSet.dot} shrink-0"></span>
+                            <span class="truncate">${escapeHtml(reseller.name)}</span>
+                        </span>
+                        ${totals.grandTotal > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${styleSet.badge}">${formatRupiah(totals.grandTotal)}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
         function renderApp() {
-            if (!currentUser) return;
-
-            const activeId = appState.activeTab;
-            const reseller = RESELLERS[activeId];
-
-            const tabMalilis = document.getElementById('tab-malilis');
-            const tabMince = document.getElementById('tab-mince');
-
-            if (activeId === 'malilis') {
-                tabMalilis.className = 'relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2 border-brand-500 bg-brand-50 text-brand-900 shadow-xs';
-                tabMince.className = 'relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2 border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200/70';
-            } else {
-                tabMince.className = 'relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2 border-sky-500 bg-sky-50 text-sky-900 shadow-xs';
-                tabMalilis.className = 'relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2 border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200/70';
+            const resellerMap = getResellerMap();
+            const activeReseller = resellerMap[appState.activeTab] || appState.resellers[0];
+            if (activeReseller) {
+                appState.activeTab = activeReseller.id;
+                ensureResellerRecord(activeReseller.id);
             }
 
-            document.getElementById('activeAccountLabel').textContent = `Akun: ${currentUser.email || ''}`;
-            document.getElementById('activeResellerSubtitle').textContent = `Penjual: ${reseller.name}`;
-            document.getElementById('summaryResellerHeading').textContent = `Total ${reseller.name}`;
+            document.getElementById('activeAccountLabel').textContent = currentUser
+                ? `Akun: ${currentUser.email || ''}`
+                : 'Mode Offline / Tersimpan di Perangkat';
+
+            const authText = document.getElementById('authActionText');
+            if (authText) {
+                authText.textContent = currentUser ? 'Keluar' : 'Masuk Akun';
+            }
+
+            if (activeReseller) {
+                document.getElementById('activeResellerSubtitle').textContent = `Penjual: ${activeReseller.name}`;
+                document.getElementById('summaryResellerHeading').textContent = `Total ${activeReseller.name}`;
+            }
+
+            const rec = ensureResellerRecord(appState.activeTab);
+            const btnRestoreHidden = document.getElementById('btnRestoreHiddenProducts');
+            if (rec.hiddenProductIds.length > 0) {
+                btnRestoreHidden.classList.remove('hidden');
+                btnRestoreHidden.classList.add('inline-flex');
+            } else {
+                btnRestoreHidden.classList.add('hidden');
+                btnRestoreHidden.classList.remove('inline-flex');
+            }
 
             const ledgerBadge = document.getElementById('ledgerBadgeCount');
             if (appState.ledger.length > 0) {
@@ -714,6 +872,7 @@
                 ledgerBadge.classList.add('hidden');
             }
 
+            renderResellerTabs();
             renderProductRows();
             updateSummaries();
             if (uiState.currentView === 'ledger') {
@@ -722,24 +881,60 @@
             lucide.createIcons();
         }
 
+        function hideProductForActiveReseller(productId) {
+            const activeId = appState.activeTab;
+            const resellerName = getResellerMap()[activeId]?.name || 'reseller ini';
+            const product = appState.products.find(p => p.id === productId);
+            if (!product) return;
+
+            openConfirmDialog(
+                `Sembunyikan ${product.name} di ${resellerName}?`,
+                `Produk "${product.name}" tidak akan ditampilkan di daftar ${resellerName}, tapi tetap ada di reseller lain.`,
+                () => {
+                    const rec = ensureResellerRecord(activeId);
+                    if (!rec.hiddenProductIds.includes(productId)) {
+                        rec.hiddenProductIds.push(productId);
+                    }
+                    saveState();
+                    renderApp();
+                    showToast(`"${product.name}" disembunyikan dari ${resellerName}`);
+                }
+            );
+        }
+
+        function restoreHiddenProductsForActiveReseller() {
+            const activeId = appState.activeTab;
+            const rec = ensureResellerRecord(activeId);
+            rec.hiddenProductIds = [];
+            saveState();
+            renderApp();
+            showToast('Semua produk ditampilkan kembali');
+        }
+
         function renderProductRows() {
             const container = document.getElementById('productListContainer');
             const activeId = appState.activeTab;
-            const itemsData = appState.records[activeId].items || {};
+            const rec = ensureResellerRecord(activeId);
+            const itemsData = rec.items || {};
+            const hiddenSet = new Set(rec.hiddenProductIds || []);
 
-            if (appState.products.length === 0) {
+            const visibleProducts = appState.products.filter(p => !hiddenSet.has(p.id));
+
+            if (visibleProducts.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 space-y-3">
-                        <p class="text-slate-500 text-sm">Belum ada produk dalam daftar.</p>
-                        <button type="button" onclick="openProductModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk
-                        </button>
+                        <p class="text-slate-500 text-sm">Tidak ada produk aktif di daftar penjual ini.</p>
+                        ${rec.hiddenProductIds.length > 0 ? `
+                            <button type="button" onclick="restoreHiddenProductsForActiveReseller()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
+                                <i data-lucide="eye" class="w-4 h-4"></i> Tampilkan Produk Tersembunyi
+                            </button>
+                        ` : ''}
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = appState.products.map(product => {
+            container.innerHTML = visibleProducts.map(product => {
                 const entry = itemsData[product.id] || { brought: 0, leftover: 0 };
                 const brought = parseInt(entry.brought, 10) || 0;
                 const leftover = parseInt(entry.leftover, 10) || 0;
@@ -750,14 +945,19 @@
                 return `
                     <div id="row-${product.id}" class="bg-white rounded-2xl p-4 sm:px-5 sm:py-3.5 border ${hasWarning ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/90'} shadow-xs transition-all">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-3 items-center">
-                            <div class="md:col-span-4 flex items-center justify-between md:block">
-                                <div>
-                                    <h4 class="font-display font-bold text-base text-slate-900">${escapeHtml(product.name)}</h4>
+                            <div class="md:col-span-4 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h4 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(product.name)}</h4>
+                                        <button type="button" onclick="hideProductForActiveReseller('${product.id}')" title="Sembunyikan produk di penjual ini" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0">
+                                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
                                     <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md inline-block mt-0.5">
                                         ${formatRupiah(product.price)} / pcs
                                     </span>
                                 </div>
-                                <div class="md:hidden text-right">
+                                <div class="md:hidden text-right shrink-0">
                                     <span class="text-[11px] text-slate-400 block">Subtotal</span>
                                     <span id="sub-mob-${product.id}" class="font-display font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}">
                                         ${formatRupiah(subtotal)}
@@ -804,7 +1004,7 @@
                             </div>
 
                             <div class="md:col-span-2 flex items-center justify-between md:justify-center bg-emerald-50/70 md:bg-transparent px-3 py-2 md:p-0 rounded-xl">
-                                <span class="md:hidden text-xs font-semibold text-emerald-800">Terjual (Dibawa - Sisa):</span>
+                                <span class="md:hidden text-xs font-semibold text-emerald-800">Terjual:</span>
                                 <span id="sold-${product.id}" class="inline-flex items-center justify-center min-w-[3.25rem] px-2.5 py-1 rounded-lg font-display font-extrabold text-sm ${sold > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}">
                                     ${sold} pcs
                                 </span>
@@ -830,10 +1030,11 @@
         // 4. KALKULASI OTOMATIS & UPDATE INPUT
         // =========================================================================
         function ensureItemEntry(resellerId, productId) {
-            if (!appState.records[resellerId].items[productId]) {
-                appState.records[resellerId].items[productId] = { brought: 0, leftover: 0 };
+            const rec = ensureResellerRecord(resellerId);
+            if (!rec.items[productId]) {
+                rec.items[productId] = { brought: 0, leftover: 0 };
             }
-            return appState.records[resellerId].items[productId];
+            return rec.items[productId];
         }
 
         function adjustQty(productId, field, delta) {
@@ -851,6 +1052,8 @@
             }
             updateSingleProductRowUI(productId);
             updateSummaries();
+            renderResellerTabs();
+            lucide.createIcons();
         }
 
         function setQty(productId, field, rawValue) {
@@ -862,6 +1065,8 @@
             saveState();
             updateSingleProductRowUI(productId);
             updateSummaries();
+            renderResellerTabs();
+            lucide.createIcons();
         }
 
         function updateSingleProductRowUI(productId) {
@@ -869,7 +1074,7 @@
             const product = appState.products.find(p => p.id === productId);
             if (!product) return;
 
-            const entry = appState.records[activeId].items[productId] || { brought: 0, leftover: 0 };
+            const entry = ensureResellerRecord(activeId).items[productId] || { brought: 0, leftover: 0 };
             const brought = parseInt(entry.brought, 10) || 0;
             const leftover = parseInt(entry.leftover, 10) || 0;
             const sold = Math.max(0, brought - leftover);
@@ -905,13 +1110,17 @@
         }
 
         function calculateResellerTotals(resellerId) {
-            const itemsData = appState.records[resellerId].items || {};
+            const rec = ensureResellerRecord(resellerId);
+            const itemsData = rec.items || {};
+            const hiddenSet = new Set(rec.hiddenProductIds || []);
+
             let totalBrought = 0;
             let totalLeftover = 0;
             let totalSold = 0;
             let grandTotal = 0;
 
             appState.products.forEach(product => {
+                if (hiddenSet.has(product.id)) return;
                 const entry = itemsData[product.id];
                 if (entry) {
                     const b = parseInt(entry.brought, 10) || 0;
@@ -933,17 +1142,6 @@
             document.getElementById('totalLeftoverCount').textContent = activeTotals.totalLeftover;
             document.getElementById('totalSoldCount').textContent = activeTotals.totalSold;
             document.getElementById('grandTotalRevenue').textContent = formatRupiah(activeTotals.grandTotal);
-
-            ['malilis', 'mince'].forEach(id => {
-                const totals = calculateResellerTotals(id);
-                const badge = document.getElementById(`badge-${id}`);
-                if (totals.grandTotal > 0) {
-                    badge.textContent = formatRupiah(totals.grandTotal);
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
-            });
         }
 
         // =========================================================================
@@ -1036,7 +1234,7 @@
 
             openConfirmDialog(
                 'Hapus Produk?',
-                `Produk "${product.name}" akan dihapus dari daftar Ma lilis dan Mince.`,
+                `Produk "${product.name}" akan dihapus dari semua daftar.`,
                 () => {
                     appState.products = appState.products.filter(p => p.id !== productId);
                     saveState();
@@ -1049,7 +1247,7 @@
         function confirmRestoreDefaults() {
             openConfirmDialog(
                 'Reset ke 8 Produk Awal?',
-                'Daftar produk akan dikembalikan ke 8 kue awal (Brownis, Donat, Nagasari, Bolu Kukus, Lapis, Nona Manis, Risol, Peyek).',
+                'Daftar produk akan dikembalikan ke 8 kue awal.',
                 () => {
                     appState.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
                     saveState();
@@ -1060,48 +1258,47 @@
         }
 
         // =========================================================================
-        // 6. SALIN LAPORAN WHATSAPP & RESET HARI BARU
+        // 6. FORMAT LAPORAN WA SEDERHANA & RESET HARI BARU
         // =========================================================================
         function generateReceiptText() {
             const activeId = appState.activeTab;
-            const reseller = RESELLERS[activeId];
-            const itemsData = appState.records[activeId].items || {};
+            const resellerName = getResellerMap()[activeId]?.name || 'Penjual';
+            const rec = ensureResellerRecord(activeId);
+            const itemsData = rec.items || {};
+            const hiddenSet = new Set(rec.hiddenProductIds || []);
             const now = new Date();
             const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 
-            let lines = [];
-            lines.push(`*LAPORAN TITIPAN KUE*`);
-            lines.push(`Penjual : *${reseller.name}*`);
-            lines.push(`Tanggal : ${dateStr}`);
-            lines.push(`--------------------------------`);
+            const lines = [
+                `*SETORAN KUE - ${resellerName.toUpperCase()}*`,
+                `Tanggal: ${dateStr}`,
+                `------------------------`
+            ];
 
-            let hasActiveItems = false;
+            let hasSoldItem = false;
 
             appState.products.forEach(product => {
+                if (hiddenSet.has(product.id)) return;
                 const entry = itemsData[product.id];
                 if (entry) {
                     const brought = parseInt(entry.brought, 10) || 0;
                     const leftover = parseInt(entry.leftover, 10) || 0;
-                    if (brought > 0 || leftover > 0) {
-                        hasActiveItems = true;
-                        const sold = Math.max(0, brought - leftover);
+                    const sold = Math.max(0, brought - leftover);
+                    if (sold > 0) {
+                        hasSoldItem = true;
                         const subtotal = sold * product.price;
-                        lines.push(`*${product.name}* (${formatRupiah(product.price)})`);
-                        lines.push(`  Bawa: ${brought} | Sisa: ${leftover} | Laku: *${sold}*`);
-                        lines.push(`  Subtotal: ${formatRupiah(subtotal)}`);
+                        lines.push(`${product.name}: ${sold} pcs = ${formatRupiah(subtotal)}`);
                     }
                 }
             });
 
-            if (!hasActiveItems) {
-                lines.push(`(Belum ada stok yang diinput)`);
+            if (!hasSoldItem) {
+                lines.push(`Belum ada kue terjual.`);
             }
 
             const totals = calculateResellerTotals(activeId);
-            lines.push(`--------------------------------`);
-            lines.push(`Total Bawa   : ${totals.totalBrought} pcs`);
-            lines.push(`Total Sisa   : ${totals.totalLeftover} pcs`);
-            lines.push(`Total Terjual: *${totals.totalSold} pcs*`);
+            lines.push(`------------------------`);
+            lines.push(`Total Kue: *${totals.totalSold} pcs*`);
             lines.push(`*TOTAL SETORAN: ${formatRupiah(totals.grandTotal)}*`);
 
             return lines.join('\n');
@@ -1118,7 +1315,8 @@
 
             try {
                 document.execCommand('copy');
-                showToast(`Laporan ${RESELLERS[appState.activeTab].name} disalin ke clipboard!`);
+                const resellerName = getResellerMap()[appState.activeTab]?.name || 'Penjual';
+                showToast(`Laporan ${resellerName} disalin!`);
             } catch (err) {
                 showToast('Gagal menyalin laporan.');
             } finally {
@@ -1128,8 +1326,10 @@
 
         function confirmResetQuantities() {
             const resellerId = appState.activeTab;
-            const resellerName = RESELLERS[resellerId].name;
-            const itemsData = appState.records[resellerId].items || {};
+            const resellerName = getResellerMap()[resellerId]?.name || 'Penjual';
+            const rec = ensureResellerRecord(resellerId);
+            const itemsData = rec.items || {};
+            const hiddenSet = new Set(rec.hiddenProductIds || []);
 
             const snapshotItems = [];
             let totalBrought = 0;
@@ -1138,6 +1338,7 @@
             let grandTotal = 0;
 
             appState.products.forEach(product => {
+                if (hiddenSet.has(product.id)) return;
                 const entry = itemsData[product.id];
                 if (entry) {
                     const brought = parseInt(entry.brought, 10) || 0;
@@ -1163,7 +1364,7 @@
 
             const hasData = snapshotItems.length > 0;
             const dialogDesc = hasData
-                ? `Laporan ${resellerName} (${totalSold} pcs terjual • ${formatRupiah(grandTotal)}) akan otomatis disimpan ke Buku Besar, lalu angka direset ke 0.`
+                ? `Laporan ${resellerName} (${totalSold} pcs terjual • ${formatRupiah(grandTotal)}) akan disimpan ke Buku Besar, lalu angka direset ke 0.`
                 : `Semua angka Dibawa & Sisa untuk ${resellerName} akan dikosongkan menjadi 0.`;
 
             openConfirmDialog(
@@ -1192,7 +1393,7 @@
                         });
                     }
 
-                    appState.records[resellerId] = { items: {} };
+                    appState.records[resellerId] = { items: {}, hiddenProductIds: rec.hiddenProductIds || [] };
                     saveState();
                     renderApp();
                     showToast(hasData
@@ -1203,7 +1404,7 @@
         }
 
         // =========================================================================
-        // 6B. HALAMAN BUKU BESAR AKUNTANSI & KALENDER
+        // 6B. HALAMAN BUKU BESAR AKUNTANSI, KALENDER & EDIT TANGGAL
         // =========================================================================
         function toggleView(viewName) {
             uiState.currentView = viewName;
@@ -1226,16 +1427,25 @@
             lucide.createIcons();
         }
 
+        function renderLedgerFilterButtons() {
+            const container = document.getElementById('ledgerFilterContainer');
+            const options = [{ id: 'all', name: 'Semua' }, ...appState.resellers];
+
+            if (!options.some(o => o.id === uiState.ledgerFilter)) {
+                uiState.ledgerFilter = 'all';
+            }
+
+            container.innerHTML = options.map(opt => {
+                const active = uiState.ledgerFilter === opt.id;
+                const cls = active
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-xs'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800';
+                return `<button type="button" onclick="setLedgerFilter('${opt.id}')" class="${cls}">${escapeHtml(opt.name)}</button>`;
+            }).join('');
+        }
+
         function setLedgerFilter(filter) {
             uiState.ledgerFilter = filter;
-            ['all', 'malilis', 'mince'].forEach(key => {
-                const btn = document.getElementById(`filter-${key}`);
-                if (key === filter) {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-xs';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800';
-                }
-            });
             renderLedgerView();
         }
 
@@ -1268,6 +1478,8 @@
         }
 
         function renderLedgerView() {
+            renderLedgerFilterButtons();
+
             const year = uiState.calendarYear;
             const month = uiState.calendarMonth;
             const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -1357,7 +1569,7 @@
                             <i data-lucide="book-x" class="w-5 h-5"></i>
                         </div>
                         <p class="text-sm font-semibold text-slate-700">Belum ada catatan di Buku Besar</p>
-                        <p class="text-xs text-slate-400 max-w-xs mx-auto">Data akan masuk otomatis ke sini setiap kali Anda menekan tombol <strong>Reset Hari Baru</strong> pada halaman utama.</p>
+                        <p class="text-xs text-slate-400 max-w-xs mx-auto">Data akan masuk otomatis ke sini saat menekan <strong>Reset Hari Baru</strong>.</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1378,13 +1590,13 @@
                                 </span>
                             </div>
                             <p class="text-xs text-slate-500">
-                                Bawa: <strong class="text-slate-700">${entry.totalBrought}</strong> • Sisa: <strong class="text-amber-700">${entry.totalLeftover}</strong> • Laku: <strong class="text-emerald-700">${entry.totalSold} pcs</strong>
+                                Laku: <strong class="text-emerald-700">${entry.totalSold} pcs</strong>
                             </p>
                         </div>
                         <div class="text-right shrink-0 flex items-center gap-2">
                             <div>
                                 <span class="font-display font-extrabold text-sm sm:text-base text-emerald-600 block">${formatRupiah(entry.grandTotal)}</span>
-                                <span class="text-[10px] text-slate-400">Lihat rincian</span>
+                                <span class="text-[10px] text-slate-400">Rincian / Ubah Tgl</span>
                             </div>
                             <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
                         </div>
@@ -1393,6 +1605,25 @@
             }).join('');
 
             lucide.createIcons();
+        }
+
+        function updateLedgerEntryDate(entryId) {
+            const input = document.getElementById('editLedgerDateInput');
+            if (!input || !input.value) return;
+            const newDateKey = input.value;
+            const entry = appState.ledger.find(e => e.id === entryId);
+            if (!entry) return;
+
+            entry.dateKey = newDateKey;
+            const [y, m] = newDateKey.split('-').map(Number);
+            uiState.calendarYear = y;
+            uiState.calendarMonth = m - 1;
+            uiState.selectedDate = newDateKey;
+
+            saveState();
+            renderLedgerView();
+            document.getElementById('detailModalDate').textContent = `${formatIndoDate(entry.dateKey)} (${entry.timeStr || ''})`;
+            showToast(`Tanggal diubah ke ${formatIndoDate(newDateKey)}`);
         }
 
         function openLedgerDetailModal(entryId) {
@@ -1406,19 +1637,34 @@
 
             document.getElementById('detailModalDate').textContent = `${formatIndoDate(entry.dateKey)} (${entry.timeStr || ''})`;
 
+            const dateEditorHtml = `
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 space-y-2">
+                    <label for="editLedgerDateInput" class="block text-xs font-bold text-amber-900">Ubah Tanggal Catatan</label>
+                    <div class="flex items-center gap-2">
+                        <input type="date" id="editLedgerDateInput" value="${escapeHtml(entry.dateKey || '')}"
+                            class="flex-1 px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <button type="button" onclick="updateLedgerEntryDate('${entry.id}')"
+                            class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors shrink-0">
+                            Simpan Tanggal
+                        </button>
+                    </div>
+                </div>
+            `;
+
             const itemsHtml = (entry.items || []).map(item => `
                 <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
                     <div>
                         <p class="font-semibold text-slate-900">${escapeHtml(item.name)}</p>
-                        <p class="text-xs text-slate-500">Bawa ${item.brought} | Sisa ${item.leftover} | Laku <strong>${item.sold} pcs</strong> × ${formatRupiah(item.price)}</p>
+                        <p class="text-xs text-slate-500">Laku <strong>${item.sold} pcs</strong> × ${formatRupiah(item.price)}</p>
                     </div>
                     <span class="font-display font-bold text-slate-800">${formatRupiah(item.subtotal)}</span>
                 </div>
             `).join('');
 
             document.getElementById('detailModalBody').innerHTML = `
+                ${dateEditorHtml}
                 <div class="divide-y divide-slate-100">${itemsHtml}</div>
-                <div class="mt-4 p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
                     <div>
                         <span class="text-[11px] text-slate-400 block">Total Terjual: ${entry.totalSold} pcs</span>
                         <span class="text-xs font-bold text-brand-400">TOTAL SETORAN</span>
@@ -1520,28 +1766,21 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
+            showMainApp();
             lucide.createIcons();
 
             auth.onAuthStateChanged((user) => {
                 currentUser = user;
-                const authGate = document.getElementById('authGateView');
-                const appShell = document.getElementById('appShell');
-
                 if (user) {
-                    authGate.classList.add('hidden');
-                    appShell.classList.remove('hidden');
-                    appShell.classList.add('flex');
-                    renderApp();
+                    showMainApp();
                     startFirestoreSync(user);
                 } else {
                     if (unsubscribeFirestore) {
                         unsubscribeFirestore();
                         unsubscribeFirestore = null;
                     }
-                    appShell.classList.add('hidden');
-                    appShell.classList.remove('flex');
-                    authGate.classList.remove('hidden');
-                    lucide.createIcons();
+                    setSyncBadgeText('Mode Offline');
+                    renderApp();
                 }
             });
         });
