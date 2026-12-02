@@ -1,15 +1,15 @@
-const CACHE_NAME = 'penjualan-catatan-titipan-v3';
-const CORE_ASSETS = [
+const CACHE_NAME = 'penjualan-offline-v4';
+const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  'https://cdn.tailwindcss.com',
+  'https://unpkg.com/lucide@latest'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch((err) => {
-      console.warn('Gagal cache aset inti:', err);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {}))
   );
   self.skipWaiting();
 });
@@ -28,9 +28,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  const url = new URL(event.request.url);
-  if (!url.protocol.startsWith('http')) return;
-
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
@@ -38,12 +35,12 @@ self.addEventListener('fetch', (event) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone).catch(() => {});
+              cache.put(event.request, responseClone);
             });
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse || caches.match('./index.html'));
+        .catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
     })
