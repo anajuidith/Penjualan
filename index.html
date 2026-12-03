@@ -9,12 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Penjualan">
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS (Opsional saat online, sudah ada CSS bawaan penuh di bawah) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Firebase Compat SDKs (Auth & Firestore) -->
@@ -22,43 +18,51 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#fef7ee',
-                            100: '#fdedd6',
-                            200: '#fad7ac',
-                            300: '#f6ba77',
-                            400: '#f19340',
-                            500: '#ed741b',
-                            600: '#de5911',
-                            700: '#b84210',
-                            800: '#933515',
-                            900: '#772e14',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        /* Fallback styling agar tetap rapi jika tanpa paket data / CDN offline */
+        :root {
+            --brand-50: #fef7ee;
+            --brand-100: #fdedd6;
+            --brand-500: #ed741b;
+            --brand-600: #de5911;
+            --brand-700: #b84210;
+            --brand-800: #933515;
+            --brand-900: #772e14;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--slate-50);
+            color: var(--slate-800);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
+
         button, input {
             font-family: inherit;
         }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -67,19 +71,291 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
+
+        /* Layout & Utilitas Utama */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-1 { flex: 1 1 0%; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-end { justify-content: flex-end; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-3\.5 { gap: 0.875rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-5 { gap: 1.25rem; }
+
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+        .w-full { width: 100%; }
+        .w-8 { width: 2rem; }
+        .w-9 { width: 2.25rem; }
+        .w-10 { width: 2.5rem; }
+        .w-11 { width: 2.75rem; }
+        .w-12 { width: 3rem; }
+        .w-24 { width: 6rem; }
+        .w-2\.5 { width: 0.625rem; }
+        .w-1\.5 { width: 0.375rem; }
+        .h-8 { height: 2rem; }
+        .h-9 { height: 2.25rem; }
+        .h-10 { height: 2.5rem; }
+        .h-11 { height: 2.75rem; }
+        .h-2\.5 { height: 0.625rem; }
+        .h-1\.5 { height: 0.375rem; }
+        .h-full { height: 100%; }
+        .min-w-0 { min-width: 0; }
+        .shrink-0 { flex-shrink: 0; }
+        .max-w-5xl { max-width: 64rem; }
+        .max-w-lg { max-width: 32rem; }
+        .max-w-md { max-width: 28rem; }
+        .max-w-sm { max-width: 24rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-2\.5 { padding: 0.625rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+        .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pb-3 { padding-bottom: 0.75rem; }
+        .pb-4 { padding-bottom: 1rem; }
+
+        .space-y-2 > * + * { margin-top: 0.5rem; }
+        .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-y-5 > * + * { margin-top: 1.25rem; }
+
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-full { border-radius: 9999px; }
+
+        .bg-white { background-color: #ffffff; }
+        .bg-slate-50 { background-color: var(--slate-50); }
+        .bg-slate-100 { background-color: var(--slate-100); }
+        .bg-slate-200 { background-color: var(--slate-200); }
+        .bg-slate-800 { background-color: var(--slate-800); }
+        .bg-slate-900 { background-color: var(--slate-900); }
+        .bg-brand-50 { background-color: var(--brand-50); }
+        .bg-brand-100 { background-color: var(--brand-100); }
+        .bg-brand-600 { background-color: var(--brand-600); }
+        .bg-amber-50 { background-color: #fffbeb; }
+        .bg-amber-100 { background-color: #fef3c7; }
+        .bg-amber-500 { background-color: #f59e0b; }
+        .bg-emerald-50 { background-color: #ecfdf5; }
+        .bg-emerald-100 { background-color: #d1fae5; }
+        .bg-emerald-500 { background-color: #10b981; }
+        .bg-emerald-600 { background-color: #059669; }
+        .bg-sky-100 { background-color: #e0f2fe; }
+        .bg-sky-500 { background-color: #0ea5e9; }
+        .bg-rose-50 { background-color: #fff1f2; }
+        .bg-rose-100 { background-color: #ffe4e6; }
+        .bg-rose-600 { background-color: #e11d48; }
+        .bg-purple-500 { background-color: #a855f7; }
+        .bg-transparent { background-color: transparent; }
+
+        .text-white { color: #ffffff; }
+        .text-slate-400 { color: var(--slate-400); }
+        .text-slate-500 { color: var(--slate-500); }
+        .text-slate-600 { color: var(--slate-600); }
+        .text-slate-700 { color: var(--slate-700); }
+        .text-slate-800 { color: var(--slate-800); }
+        .text-slate-900 { color: var(--slate-900); }
+        .text-brand-100 { color: #ffedd5; }
+        .text-brand-200 { color: #fed7aa; }
+        .text-brand-400 { color: #fb923c; }
+        .text-brand-600 { color: var(--brand-600); }
+        .text-brand-700 { color: var(--brand-700); }
+        .text-brand-800 { color: var(--brand-800); }
+        .text-brand-900 { color: var(--brand-900); }
+        .text-amber-400 { color: #fbbf24; }
+        .text-amber-600 { color: #d97706; }
+        .text-amber-700 { color: #b45309; }
+        .text-amber-800 { color: #92400e; }
+        .text-amber-900 { color: #78350f; }
+        .text-emerald-400 { color: #34d399; }
+        .text-emerald-600 { color: #059669; }
+        .text-emerald-700 { color: #047857; }
+        .text-emerald-800 { color: #065f46; }
+        .text-sky-800 { color: #075985; }
+        .text-rose-600 { color: #e11d48; }
+        .text-rose-700 { color: #be123c; }
+
+        .border { border: 1px solid var(--slate-200); }
+        .border-2 { border-width: 2px; border-style: solid; }
+        .border-transparent { border-color: transparent; }
+        .border-slate-100 { border-color: var(--slate-100); }
+        .border-slate-200 { border-color: var(--slate-200); }
+        .border-slate-300 { border-color: var(--slate-300); }
+        .border-brand-200 { border-color: #fed7aa; }
+        .border-brand-500 { border-color: var(--brand-500); }
+        .border-amber-200 { border-color: #fde68a; }
+        .border-amber-300 { border-color: #fcd34d; }
+        .border-emerald-200 { border-color: #a7f3d0; }
+        .border-rose-200 { border-color: #fecdd3; }
+        .border-rose-300 { border-color: #fda4af; }
+        .border-sky-500 { border-color: #0ea5e9; }
+        .border-dashed { border-style: dashed; }
+        .border-b { border-bottom: 1px solid var(--slate-200); }
+        .border-t { border-top: 1px solid var(--slate-200); }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .uppercase { text-transform: uppercase; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .z-30 { z-index: 30; }
+        .z-50 { z-index: 50; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .bottom-5 { bottom: 1.25rem; }
+        .left-1\/2 { left: 50%; }
+        .-translate-x-1\/2 { transform: translateX(-50%); }
+        .shadow-xs { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+        .shadow-sm { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12); }
+        .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .max-h-\[88vh\] { max-height: 88vh; }
+        .max-h-\[90vh\] { max-height: 90vh; }
+        .max-h-\[34rem\] { max-height: 34rem; }
+        .cursor-pointer { cursor: pointer; }
+        .pointer-events-none { pointer-events: none; }
+        .opacity-0 { opacity: 0; }
+        .opacity-100 { opacity: 1; }
+        .translate-y-2 { transform: translateY(0.5rem); }
+        .translate-y-0 { transform: translateY(0); }
+        .transition-all { transition: all 0.2s ease; }
+        .transition-colors { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+
+        .bg-gradient-to-br.from-brand-500.to-brand-600 {
+            background: linear-gradient(135deg, #f19340, #de5911);
+        }
+        .bg-gradient-to-br.from-brand-600.to-brand-700 {
+            background: linear-gradient(135deg, #de5911, #b84210);
+        }
+
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.6);
+        }
+
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="date"] {
+            outline: none;
+        }
+        input:focus {
+            border-color: var(--brand-500);
+        }
+
+        @media (min-width: 640px) {
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .sm\:col-span-2 { grid-column: span 2 / span 2; }
+            .sm\:col-span-4 { grid-column: span 4 / span 4; }
+            .sm\:col-span-6 { grid-column: span 6 / span 6; }
+            .sm\:col-span-1 { grid-column: span 1 / span 1; }
+            .sm\:inline { display: inline; }
+            .sm\:hidden { display: none; }
+            .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+            .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+            .sm\:py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+            .sm\:p-5 { padding: 1.25rem; }
+            .sm\:p-6 { padding: 1.5rem; }
+            .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+            .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+            .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+            .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        }
+
+        @media (min-width: 768px) {
+            .md\:grid { display: grid; }
+            .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .md\:col-span-2 { grid-column: span 2 / span 2; }
+            .md\:col-span-4 { grid-column: span 4 / span 4; }
+            .md\:block { display: block; }
+            .md\:hidden { display: none; }
+            .md\:inline-flex { display: inline-flex; }
+            .md\:contents { display: contents; }
+            .md\:justify-center { justify-content: center; }
+            .md\:text-right { text-align: right; }
+            .md\:bg-transparent { background-color: transparent; }
+            .md\:border-0 { border: none; }
+            .md\:p-0 { padding: 0; }
+        }
+
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .lg\:col-span-5 { grid-column: span 5 / span 5; }
+            .lg\:col-span-7 { grid-column: span 7 / span 7; }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
+<body>
 
-    <!-- Layar Login Akun (Disembunyikan awal agar tidak berkedip saat sesi aktif) -->
+    <!-- Layar Login Akun -->
     <div id="authGateView" class="hidden flex-1 items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 border border-slate-200/90 shadow-lg space-y-5">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 shadow-lg space-y-5">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center shadow-xs shrink-0">
-                    <i data-lucide="store" class="w-6 h-6"></i>
+                    <i data-lucide="store" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-display font-extrabold text-xl text-slate-900">Penjualan</h1>
+                    <h1 class="font-extrabold text-xl text-slate-900">Penjualan</h1>
                     <p class="text-xs text-slate-500">Masuk dengan akun yang sama di 2 perangkat</p>
                 </div>
             </div>
@@ -88,24 +364,24 @@
                 <div>
                     <label for="loginEmail" class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
                     <input type="email" id="loginEmail" required autocomplete="email" placeholder="nama@email.com"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900">
                 </div>
                 <div>
                     <label for="loginPassword" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
                     <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Masukkan password"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900">
                 </div>
 
                 <p id="loginErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
 
                 <button type="submit" id="btnLoginSubmit"
-                    class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-display font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2">
+                    class="w-full py-3 px-4 rounded-xl bg-brand-600 text-white font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>Masuk & Sinkronkan Data</span>
                 </button>
             </form>
 
-            <p class="text-[11px] text-slate-400 leading-relaxed">
+            <p class="text-[11px] text-slate-400">
                 Pastikan email dan password sudah dibuat di menu <strong>Authentication &rarr; Users</strong> di Firebase Console.
             </p>
         </div>
@@ -123,27 +399,26 @@
                             <i data-lucide="store" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
-                            <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">Penjualan</h1>
+                            <h1 class="font-bold text-base sm:text-lg text-slate-900 truncate">Penjualan</h1>
                             <p id="activeAccountLabel" class="text-[11px] text-slate-500 truncate">Mode Offline / Lokal</p>
                         </div>
                     </div>
 
-                    <!-- Indikator Sinkronisasi, Buku Besar, Kelola Produk & Keluar -->
                     <div class="flex items-center gap-2 shrink-0">
-                        <span id="syncStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-medium">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="syncStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             Siap Dipakai
                         </span>
-                        <button type="button" id="btnOpenLedger" onclick="toggleView('ledger')" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 border border-amber-200/80 font-semibold text-xs sm:text-sm transition-colors touch-manipulation">
+                        <button type="button" id="btnOpenLedger" onclick="toggleView('ledger')" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm transition-colors">
                             <i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i>
                             <span>Buku Besar</span>
-                            <span id="ledgerBadgeCount" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900 hidden">0</span>
+                            <span id="ledgerBadgeCount" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 hidden">0</span>
                         </button>
-                        <button type="button" onclick="openProductModal()" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition-colors touch-manipulation">
+                        <button type="button" onclick="openProductModal()" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition-colors">
                             <i data-lucide="settings-2" class="w-4 h-4 text-brand-600"></i>
                             <span class="hidden sm:inline">Kelola Produk</span>
                         </button>
-                        <button type="button" id="btnAuthAction" onclick="handleHeaderAuthAction()" title="Akun" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold text-xs transition-colors touch-manipulation">
+                        <button type="button" id="btnAuthAction" onclick="handleHeaderAuthAction()" title="Akun" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-semibold text-xs transition-colors">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                             <span id="authActionText" class="hidden sm:inline">Keluar</span>
                         </button>
@@ -156,10 +431,10 @@
         <main id="mainTrackerView" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
 
             <!-- Daftar Tab Reseller + Tombol Tambah Reseller -->
-            <section class="bg-white p-2 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+            <section class="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs space-y-2">
                 <div id="resellerTabsContainer" class="flex flex-wrap items-center gap-2"></div>
                 <div class="flex justify-end px-1">
-                    <button type="button" onclick="openAddResellerModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/80 font-semibold text-xs transition-colors touch-manipulation">
+                    <button type="button" onclick="openAddResellerModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 font-semibold text-xs transition-colors">
                         <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                         <span>+ Tambah Reseller</span>
                     </button>
@@ -167,23 +442,23 @@
             </section>
 
             <!-- Banner Informasi Sederhana & Tombol Reset -->
-            <section class="bg-white rounded-2xl px-4 py-3.5 sm:px-5 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <section class="bg-white rounded-2xl px-4 py-3.5 sm:px-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Stok & Penjualan</h2>
+                        <h2 class="font-bold text-sm sm:text-base text-slate-900">Stok & Penjualan</h2>
                         <p class="text-xs text-slate-500" id="activeResellerSubtitle">Penjual: Ma lilis</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button type="button" id="btnRestoreHiddenProducts" onclick="restoreHiddenProductsForActiveReseller()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors touch-manipulation">
+                    <button type="button" id="btnRestoreHiddenProducts" onclick="restoreHiddenProductsForActiveReseller()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 transition-colors">
                         <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                         <span>Tampilkan Produk Tersembunyi</span>
                     </button>
-                    <button type="button" onclick="confirmResetQuantities()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200/80 transition-colors touch-manipulation">
+                    <button type="button" onclick="confirmResetQuantities()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 transition-colors">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                         <span>Reset Hari Baru</span>
                     </button>
@@ -191,12 +466,12 @@
             </section>
 
             <!-- Desktop Table Header -->
-            <div class="hidden md:grid md:grid-cols-12 gap-3 px-5 py-3 bg-slate-200/70 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-600">
-                <div class="col-span-4">Produk & Harga</div>
-                <div class="col-span-2 text-center">Dibawa (Stok)</div>
-                <div class="col-span-2 text-center">Sisa (Kembali)</div>
-                <div class="col-span-2 text-center">Terjual</div>
-                <div class="col-span-2 text-right">Subtotal</div>
+            <div class="hidden md:grid md:grid-cols-12 gap-3 px-5 py-3 bg-slate-200 rounded-xl text-xs font-bold uppercase text-slate-600">
+                <div class="md:col-span-4">Produk & Harga</div>
+                <div class="md:col-span-2 text-center">Dibawa (Stok)</div>
+                <div class="md:col-span-2 text-center">Sisa (Kembali)</div>
+                <div class="md:col-span-2 text-center">Terjual</div>
+                <div class="md:col-span-2 text-right">Subtotal</div>
             </div>
 
             <!-- Product List Container -->
@@ -206,8 +481,8 @@
             <section class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg space-y-5 mt-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
                     <div>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-brand-400">Ringkasan Setoran Hari Ini</span>
-                        <h3 id="summaryResellerHeading" class="font-display font-bold text-xl text-white mt-0.5">Total Ma lilis</h3>
+                        <span class="text-xs font-semibold uppercase text-brand-400">Ringkasan Setoran Hari Ini</span>
+                        <h3 id="summaryResellerHeading" class="font-bold text-xl text-white mt-0.5">Total Ma lilis</h3>
                     </div>
                     <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -217,34 +492,34 @@
 
                 <!-- 4 Metrik Utama -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/70">
-                        <span class="text-xs text-slate-400 block">Total Dibawa</span>
-                        <span id="totalBroughtCount" class="font-display font-bold text-xl sm:text-2xl text-white mt-1 block">0</span>
+                    <div class="bg-slate-800 rounded-xl p-3.5 border border-slate-700">
+                        <span class="text-xs text-slate-400">Total Dibawa</span>
+                        <span id="totalBroughtCount" class="font-bold text-xl sm:text-2xl text-white mt-1">0</span>
                         <span class="text-[11px] text-slate-400">pcs</span>
                     </div>
 
-                    <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/70">
-                        <span class="text-xs text-slate-400 block">Total Sisa</span>
-                        <span id="totalLeftoverCount" class="font-display font-bold text-xl sm:text-2xl text-amber-400 mt-1 block">0</span>
+                    <div class="bg-slate-800 rounded-xl p-3.5 border border-slate-700">
+                        <span class="text-xs text-slate-400">Total Sisa</span>
+                        <span id="totalLeftoverCount" class="font-bold text-xl sm:text-2xl text-amber-400 mt-1">0</span>
                         <span class="text-[11px] text-slate-400">pcs</span>
                     </div>
 
-                    <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/70">
-                        <span class="text-xs text-slate-400 block">Total Terjual</span>
-                        <span id="totalSoldCount" class="font-display font-bold text-xl sm:text-2xl text-emerald-400 mt-1 block">0</span>
+                    <div class="bg-slate-800 rounded-xl p-3.5 border border-slate-700">
+                        <span class="text-xs text-slate-400">Total Terjual</span>
+                        <span id="totalSoldCount" class="font-bold text-xl sm:text-2xl text-emerald-400 mt-1">0</span>
                         <span class="text-[11px] text-slate-400">pcs</span>
                     </div>
 
-                    <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-xl p-3.5 border border-brand-500/50 col-span-2 sm:col-span-1">
-                        <span class="text-xs text-brand-100 block">Total Setoran</span>
-                        <span id="grandTotalRevenue" class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1 block">Rp 0</span>
+                    <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-xl p-3.5 border border-brand-500">
+                        <span class="text-xs text-brand-100">Total Setoran</span>
+                        <span id="grandTotalRevenue" class="font-extrabold text-xl sm:text-2xl text-white mt-1">Rp 0</span>
                         <span class="text-[11px] text-brand-200">rupiah</span>
                     </div>
                 </div>
 
                 <!-- Tombol Salin Laporan WA -->
                 <div class="flex flex-col sm:flex-row gap-3 pt-1">
-                    <button type="button" onclick="copySummaryToClipboard()" class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-display font-bold text-sm sm:text-base shadow-sm transition-colors touch-manipulation">
+                    <button type="button" onclick="copySummaryToClipboard()" class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-sm transition-colors">
                         <i data-lucide="copy" class="w-4 h-4"></i>
                         <span>Salin Laporan WA</span>
                     </button>
@@ -256,52 +531,52 @@
         <!-- Main Content Area: Halaman Khusus Buku Besar Akuntansi -->
         <main id="ledgerView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <button type="button" onclick="toggleView('tracker')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-colors touch-manipulation">
+                    <button type="button" onclick="toggleView('tracker')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition-colors">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                         <span>Kembali</span>
                     </button>
                     <div>
-                        <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Buku Besar Penjualan</h2>
+                        <h2 class="font-bold text-lg sm:text-xl text-slate-900">Buku Besar Penjualan</h2>
                         <p class="text-xs text-slate-500">Arsip otomatis setiap kali menekan Reset Hari Baru</p>
                     </div>
                 </div>
 
-                <div id="ledgerFilterContainer" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto"></div>
+                <div id="ledgerFilterContainer" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl"></div>
             </section>
 
             <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Kue Terjual (Bulan Ini)</span>
-                    <div class="mt-1 flex items-baseline gap-1.5">
-                        <span id="ledgerMonthSold" class="font-display font-extrabold text-2xl text-slate-900">0</span>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">Total Kue Terjual (Bulan Ini)</span>
+                    <div class="mt-1 flex items-center gap-1.5">
+                        <span id="ledgerMonthSold" class="font-extrabold text-2xl text-slate-900">0</span>
                         <span class="text-xs text-slate-500 font-medium">pcs</span>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Jumlah Tutup Buku</span>
-                    <div class="mt-1 flex items-baseline gap-1.5">
-                        <span id="ledgerMonthEntries" class="font-display font-extrabold text-2xl text-brand-600">0</span>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">Jumlah Tutup Buku</span>
+                    <div class="mt-1 flex items-center gap-1.5">
+                        <span id="ledgerMonthEntries" class="font-extrabold text-2xl text-brand-600">0</span>
                         <span class="text-xs text-slate-500 font-medium">catatan</span>
                     </div>
                 </div>
                 <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
-                    <span class="text-xs font-semibold text-brand-400 uppercase tracking-wider">Total Pemasukan (Bulan Ini)</span>
+                    <span class="text-xs font-semibold text-brand-400 uppercase">Total Pemasukan (Bulan Ini)</span>
                     <div class="mt-1">
-                        <span id="ledgerMonthRevenue" class="font-display font-extrabold text-2xl text-emerald-400">Rp 0</span>
+                        <span id="ledgerMonthRevenue" class="font-extrabold text-2xl text-emerald-400">Rp 0</span>
                     </div>
                 </div>
             </section>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <section class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+                <section class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
                     <div class="flex items-center justify-between">
-                        <button type="button" onclick="changeLedgerMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" aria-label="Bulan sebelumnya">
+                        <button type="button" onclick="changeLedgerMonth(-1)" class="p-2 rounded-xl bg-slate-100 text-slate-600 transition-colors" aria-label="Bulan sebelumnya">
                             <i data-lucide="chevron-left" class="w-4 h-4"></i>
                         </button>
-                        <h3 id="calendarMonthLabel" class="font-display font-bold text-sm sm:text-base text-slate-900">Desember 2026</h3>
-                        <button type="button" onclick="changeLedgerMonth(1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" aria-label="Bulan berikutnya">
+                        <h3 id="calendarMonthLabel" class="font-bold text-sm sm:text-base text-slate-900">Desember 2026</h3>
+                        <button type="button" onclick="changeLedgerMonth(1)" class="p-2 rounded-xl bg-slate-100 text-slate-600 transition-colors" aria-label="Bulan berikutnya">
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -316,16 +591,16 @@
                         <div class="flex items-center gap-3 text-slate-500">
                             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ada Setoran</span>
                         </div>
-                        <button type="button" id="btnClearDateFilter" onclick="selectLedgerDate(null)" class="hidden text-brand-600 font-semibold hover:underline">
+                        <button type="button" id="btnClearDateFilter" onclick="selectLedgerDate(null)" class="hidden text-brand-600 font-semibold">
                             Tampilkan Semua Tanggal
                         </button>
                     </div>
                 </section>
 
-                <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                    <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+                <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                         <div>
-                            <h3 id="journalHeading" class="font-display font-bold text-sm sm:text-base text-slate-900">Jurnal Harian (Semua Tanggal)</h3>
+                            <h3 id="journalHeading" class="font-bold text-sm sm:text-base text-slate-900">Jurnal Harian (Semua Tanggal)</h3>
                             <p class="text-[11px] text-slate-500">Klik baris catatan untuk melihat rincian atau ubah tanggal</p>
                         </div>
                     </div>
@@ -337,16 +612,16 @@
     </div>
 
     <!-- Modal Tambah Reseller -->
-    <div id="addResellerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div id="addResellerModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                     </div>
-                    <h3 class="font-display font-bold text-base text-slate-900">Tambah Reseller Baru</h3>
+                    <h3 class="font-bold text-base text-slate-900">Tambah Reseller Baru</h3>
                 </div>
-                <button type="button" onclick="closeAddResellerModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                <button type="button" onclick="closeAddResellerModal()" class="p-1.5 rounded-xl text-slate-400">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -355,13 +630,13 @@
                 <div>
                     <label for="newResellerName" class="block text-xs font-semibold text-slate-600 mb-1">Nama Reseller</label>
                     <input type="text" id="newResellerName" required placeholder="Contoh: Bu Ani"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-medium text-slate-900">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddResellerModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">
+                    <button type="button" onclick="closeAddResellerModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">
                         Batal
                     </button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-semibold">
                         Simpan Reseller
                     </button>
                 </div>
@@ -370,23 +645,23 @@
     </div>
 
     <!-- Modal Detail & Edit Tanggal Catatan Buku Besar -->
-    <div id="ledgerDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div id="ledgerDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
         <div class="bg-white rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
                 <div>
-                    <span id="detailModalBadge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-100 text-brand-800">Ma lilis</span>
-                    <h3 id="detailModalDate" class="font-display font-bold text-base text-slate-900 mt-1">Detail Setoran</h3>
+                    <span id="detailModalBadge" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-brand-100 text-brand-800">Ma lilis</span>
+                    <h3 id="detailModalDate" class="font-bold text-base text-slate-900 mt-1">Detail Setoran</h3>
                 </div>
-                <button type="button" onclick="closeLedgerDetailModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                <button type="button" onclick="closeLedgerDetailModal()" class="p-2 rounded-xl text-slate-400">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <div id="detailModalBody" class="p-5 overflow-y-auto space-y-4 flex-1 text-sm"></div>
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-                <button type="button" id="btnDeleteLedgerEntry" class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-2 rounded-xl hover:bg-rose-50 transition-colors">
+                <button type="button" id="btnDeleteLedgerEntry" class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 px-3 py-2 rounded-xl bg-rose-50">
                     <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Catatan
                 </button>
-                <button type="button" onclick="closeLedgerDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors">
+                <button type="button" onclick="closeLedgerDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-semibold text-sm">
                     Tutup
                 </button>
             </div>
@@ -394,7 +669,7 @@
     </div>
 
     <!-- Modal Kelola Produk -->
-    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
                 <div class="flex items-center gap-2.5">
@@ -402,28 +677,28 @@
                         <i data-lucide="package-plus" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Kelola Produk</h3>
+                        <h3 class="font-bold text-base sm:text-lg text-slate-900">Kelola Produk</h3>
                         <p class="text-xs text-slate-500">Tambah, ubah harga, atau hapus kue</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeProductModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                <button type="button" onclick="closeProductModal()" class="p-2 rounded-xl text-slate-400">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <form onsubmit="handleAddProduct(event)" class="p-5 bg-slate-50 border-b border-slate-200 space-y-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Tambah Produk Baru</span>
+                <span class="text-xs font-bold uppercase text-slate-500">Tambah Produk Baru</span>
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                     <div class="sm:col-span-6">
                         <input type="text" id="newProductName" required placeholder="Nama kue (cth: Lemper)"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium text-slate-900">
                     </div>
                     <div class="sm:col-span-4">
                         <input type="number" id="newProductPrice" required min="100" step="50" placeholder="Harga (Rp)"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium text-slate-900">
                     </div>
                     <div class="sm:col-span-2">
-                        <button type="submit" class="w-full h-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-center gap-1 transition-colors">
+                        <button type="submit" class="w-full h-full py-2.5 px-3 rounded-xl bg-brand-600 text-white font-semibold text-sm flex items-center justify-center gap-1">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                             <span class="sm:hidden">Tambah</span>
                         </button>
@@ -434,10 +709,10 @@
             <div id="manageProductList" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
 
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-                <button type="button" onclick="confirmRestoreDefaults()" class="text-xs font-semibold text-slate-500 hover:text-brand-600 transition-colors">
+                <button type="button" onclick="confirmRestoreDefaults()" class="text-xs font-semibold text-slate-500">
                     Reset ke 8 Produk Awal
                 </button>
-                <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors">
+                <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm">
                     Selesai
                 </button>
             </div>
@@ -445,22 +720,22 @@
     </div>
 
     <!-- Custom Confirm Dialog -->
-    <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h4 id="confirmTitle" class="font-display font-bold text-base text-slate-900">Konfirmasi</h4>
-                    <p id="confirmMessage" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin?</p>
+                    <h4 id="confirmTitle" class="font-bold text-base text-slate-900">Konfirmasi</h4>
+                    <p id="confirmMessage" class="text-xs sm:text-sm text-slate-600 mt-1">Apakah Anda yakin?</p>
                 </div>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+                <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">
                     Batal
                 </button>
-                <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors">
+                <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-sm">
                     Ya, Lanjutkan
                 </button>
             </div>
@@ -468,7 +743,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all">
         <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs sm:text-sm font-medium border border-slate-700">
             <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span id="toastMessage">Tersimpan</span>
@@ -476,9 +751,6 @@
     </div>
 
     <script>
-        // =========================================================================
-        // 1. KONFIGURASI FIREBASE & PENYIMPANAN (LOCALSTORAGE + FIRESTORE)
-        // =========================================================================
         const firebaseConfig = {
             apiKey: "AIzaSyDR42FyuSSEazG26azOUrievYzYggT2_jM",
             authDomain: "catatan-penjualan-d0308.firebaseapp.com",
@@ -493,7 +765,6 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
-
         db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
         const STORAGE_KEY = 'catatan_titipan_kue_clean_v1';
@@ -537,11 +808,15 @@
         let unsubscribeFirestore = null;
         let isApplyingRemoteSnapshot = false;
 
+        function safeRefreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
         function getResellerMap() {
             const map = {};
-            (appState.resellers || []).forEach(r => {
-                map[r.id] = r;
-            });
+            (appState.resellers || []).forEach(r => { map[r.id] = r; });
             return map;
         }
 
@@ -549,12 +824,8 @@
             if (!appState.records[resellerId]) {
                 appState.records[resellerId] = { items: {}, hiddenProductIds: [] };
             }
-            if (!appState.records[resellerId].items) {
-                appState.records[resellerId].items = {};
-            }
-            if (!Array.isArray(appState.records[resellerId].hiddenProductIds)) {
-                appState.records[resellerId].hiddenProductIds = [];
-            }
+            if (!appState.records[resellerId].items) appState.records[resellerId].items = {};
+            if (!Array.isArray(appState.records[resellerId].hiddenProductIds)) appState.records[resellerId].hiddenProductIds = [];
             return appState.records[resellerId];
         }
 
@@ -587,9 +858,7 @@
         function hasMeaningfulData(stateObj) {
             const hasLedger = Array.isArray(stateObj?.ledger) && stateObj.ledger.length > 0;
             const anyItem = Object.values(stateObj?.records || {}).some(rec =>
-                Object.values(rec?.items || {}).some(
-                    v => (parseInt(v?.brought, 10) || 0) > 0 || (parseInt(v?.leftover, 10) || 0) > 0
-                )
+                Object.values(rec?.items || {}).some(v => (parseInt(v?.brought, 10) || 0) > 0 || (parseInt(v?.leftover, 10) || 0) > 0)
             );
             const hasExtraReseller = Array.isArray(stateObj?.resellers) && stateObj.resellers.length > 2;
             return hasLedger || anyItem || hasExtraReseller;
@@ -600,7 +869,6 @@
                 const saved = localStorage.getItem(STORAGE_KEY);
                 appState = normalizeState(saved ? JSON.parse(saved) : {});
             } catch (e) {
-                console.error('Gagal memuat data dari localStorage:', e);
                 appState = normalizeState({});
             }
         }
@@ -608,9 +876,7 @@
         function saveLocalState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                console.error('Gagal menyimpan data ke localStorage:', e);
-            }
+            } catch (e) {}
         }
 
         function getUserDocRef() {
@@ -623,14 +889,13 @@
             if (!badge) return;
             badge.className = isError
                 ? 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium'
-                : 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-medium';
-            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isError ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'}"></span>${text}`;
+                : 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium';
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isError ? 'bg-amber-500' : 'bg-emerald-500'}"></span>${text}`;
         }
 
         function saveState() {
             saveLocalState();
             if (isApplyingRemoteSnapshot) return;
-
             const docRef = getUserDocRef();
             if (!docRef) return;
 
@@ -650,9 +915,7 @@
                 unsubscribeFirestore();
                 unsubscribeFirestore = null;
             }
-
             const docRef = db.collection('users').doc(user.uid).collection('penjualan').doc('state');
-
             unsubscribeFirestore = docRef.onSnapshot((docSnap) => {
                 if (docSnap.exists) {
                     const remoteData = normalizeState(docSnap.data());
@@ -662,18 +925,15 @@
                     renderApp();
                     isApplyingRemoteSnapshot = false;
                     setSyncBadgeText('Tersinkron');
+                } else if (hasMeaningfulData(appState)) {
+                    docRef.set({
+                        ...appState,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true }).then(() => {
+                        setSyncBadgeText('Tersinkron');
+                        showToast('Data lama disinkronkan ke akun!');
+                    }).catch(() => setSyncBadgeText('Mode Offline', true));
                 } else {
-                    if (hasMeaningfulData(appState)) {
-                        docRef.set({
-                            ...appState,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        }, { merge: true }).then(() => {
-                            setSyncBadgeText('Tersinkron');
-                            showToast('Data lama disinkronkan ke akun!');
-                        }).catch(() => {
-                            setSyncBadgeText('Mode Offline', true);
-                        });
-                    }
                     renderApp();
                 }
             }, () => {
@@ -688,7 +948,7 @@
             const authGate = document.getElementById('authGateView');
             authGate.classList.remove('hidden');
             authGate.classList.add('flex');
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function showMainApp() {
@@ -723,54 +983,39 @@
             }).finally(() => {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk & Sinkronkan Data</span>';
-                lucide.createIcons();
+                safeRefreshIcons();
             });
         }
 
         function handleHeaderAuthAction() {
             if (currentUser) {
-                openConfirmDialog(
-                    'Keluar dari Akun?',
-                    'Data tetap aman di akun dan perangkat ini.',
-                    () => {
-                        if (unsubscribeFirestore) {
-                            unsubscribeFirestore();
-                            unsubscribeFirestore = null;
-                        }
-                        auth.signOut();
+                openConfirmDialog('Keluar dari Akun?', 'Data tetap aman di akun dan perangkat ini.', () => {
+                    if (unsubscribeFirestore) {
+                        unsubscribeFirestore();
+                        unsubscribeFirestore = null;
                     }
-                );
+                    auth.signOut();
+                });
             } else {
                 showAuthGate();
             }
         }
 
-        // =========================================================================
-        // 2. FORMATTER & HELPER
-        // =========================================================================
         function formatRupiah(amount) {
             return 'Rp ' + (Number(amount) || 0).toLocaleString('id-ID');
         }
 
         function escapeHtml(str) {
             if (typeof str !== 'string') return '';
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
-        // =========================================================================
-        // 3. RESELLER & NAVIGASI TAB
-        // =========================================================================
         function openAddResellerModal() {
             document.getElementById('newResellerName').value = '';
             const modal = document.getElementById('addResellerModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function closeAddResellerModal() {
@@ -806,9 +1051,9 @@
             const container = document.getElementById('resellerTabsContainer');
             const palette = [
                 { dot: 'bg-brand-500', active: 'border-brand-500 bg-brand-50 text-brand-900', badge: 'bg-brand-100 text-brand-800' },
-                { dot: 'bg-sky-500', active: 'border-sky-500 bg-sky-50 text-sky-900', badge: 'bg-sky-100 text-sky-800' },
-                { dot: 'bg-emerald-500', active: 'border-emerald-500 bg-emerald-50 text-emerald-900', badge: 'bg-emerald-100 text-emerald-800' },
-                { dot: 'bg-purple-500', active: 'border-purple-500 bg-purple-50 text-purple-900', badge: 'bg-purple-100 text-purple-800' }
+                { dot: 'bg-sky-500', active: 'border-sky-500 bg-sky-100 text-sky-800', badge: 'bg-sky-100 text-sky-800' },
+                { dot: 'bg-emerald-500', active: 'border-emerald-500 bg-emerald-50 text-emerald-800', badge: 'bg-emerald-100 text-emerald-800' },
+                { dot: 'bg-purple-500', active: 'border-purple-500 bg-brand-50 text-brand-900', badge: 'bg-brand-100 text-brand-800' }
             ];
 
             container.innerHTML = appState.resellers.map((reseller, idx) => {
@@ -817,8 +1062,8 @@
                 const totals = calculateResellerTotals(reseller.id);
 
                 const btnClass = isActive
-                    ? `flex-1 min-w-[8.5rem] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 px-3.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all border-2 ${styleSet.active} shadow-xs`
-                    : 'flex-1 min-w-[8.5rem] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 px-3.5 rounded-xl font-display font-bold text-xs sm:text-sm transition-all border-2 border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200/70';
+                    ? `flex-1 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 px-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 ${styleSet.active} shadow-xs`
+                    : 'flex-1 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 px-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 border-transparent bg-slate-100 text-slate-600';
 
                 return `
                     <button type="button" onclick="switchTab('${reseller.id}')" class="${btnClass}">
@@ -845,9 +1090,7 @@
                 : 'Mode Offline / Tersimpan di Perangkat';
 
             const authText = document.getElementById('authActionText');
-            if (authText) {
-                authText.textContent = currentUser ? 'Keluar' : 'Masuk Akun';
-            }
+            if (authText) authText.textContent = currentUser ? 'Keluar' : 'Masuk Akun';
 
             if (activeReseller) {
                 document.getElementById('activeResellerSubtitle').textContent = `Penjual: ${activeReseller.name}`;
@@ -875,10 +1118,8 @@
             renderResellerTabs();
             renderProductRows();
             updateSummaries();
-            if (uiState.currentView === 'ledger') {
-                renderLedgerView();
-            }
-            lucide.createIcons();
+            if (uiState.currentView === 'ledger') renderLedgerView();
+            safeRefreshIcons();
         }
 
         function hideProductForActiveReseller(productId) {
@@ -892,9 +1133,7 @@
                 `Produk "${product.name}" tidak akan ditampilkan di daftar ${resellerName}, tapi tetap ada di reseller lain.`,
                 () => {
                     const rec = ensureResellerRecord(activeId);
-                    if (!rec.hiddenProductIds.includes(productId)) {
-                        rec.hiddenProductIds.push(productId);
-                    }
+                    if (!rec.hiddenProductIds.includes(productId)) rec.hiddenProductIds.push(productId);
                     saveState();
                     renderApp();
                     showToast(`"${product.name}" disembunyikan dari ${resellerName}`);
@@ -903,8 +1142,7 @@
         }
 
         function restoreHiddenProductsForActiveReseller() {
-            const activeId = appState.activeTab;
-            const rec = ensureResellerRecord(activeId);
+            const rec = ensureResellerRecord(appState.activeTab);
             rec.hiddenProductIds = [];
             saveState();
             renderApp();
@@ -917,12 +1155,11 @@
             const rec = ensureResellerRecord(activeId);
             const itemsData = rec.items || {};
             const hiddenSet = new Set(rec.hiddenProductIds || []);
-
             const visibleProducts = appState.products.filter(p => !hiddenSet.has(p.id));
 
             if (visibleProducts.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 space-y-3">
+                    <div class="bg-white rounded-2xl p-5 text-center border border-dashed border-slate-300 space-y-3">
                         <p class="text-slate-500 text-sm">Tidak ada produk aktif di daftar penjual ini.</p>
                         ${rec.hiddenProductIds.length > 0 ? `
                             <button type="button" onclick="restoreHiddenProductsForActiveReseller()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
@@ -943,33 +1180,33 @@
                 const hasWarning = leftover > brought;
 
                 return `
-                    <div id="row-${product.id}" class="bg-white rounded-2xl p-4 sm:px-5 sm:py-3.5 border ${hasWarning ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/90'} shadow-xs transition-all">
+                    <div id="row-${product.id}" class="bg-white rounded-2xl p-4 sm:px-5 sm:py-3.5 border ${hasWarning ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} shadow-xs transition-all">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-3 items-center">
                             <div class="md:col-span-4 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <h4 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(product.name)}</h4>
-                                        <button type="button" onclick="hideProductForActiveReseller('${product.id}')" title="Sembunyikan produk di penjual ini" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0">
-                                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                                        <h4 class="font-bold text-base text-slate-900 truncate">${escapeHtml(product.name)}</h4>
+                                        <button type="button" onclick="hideProductForActiveReseller('${product.id}')" title="Sembunyikan produk di penjual ini" class="p-1 rounded-lg text-slate-400 shrink-0">
+                                            <i data-lucide="eye-off" class="w-4 h-4"></i>
                                         </button>
                                     </div>
-                                    <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md inline-block mt-0.5">
+                                    <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md mt-0.5">
                                         ${formatRupiah(product.price)} / pcs
                                     </span>
                                 </div>
                                 <div class="md:hidden text-right shrink-0">
-                                    <span class="text-[11px] text-slate-400 block">Subtotal</span>
-                                    <span id="sub-mob-${product.id}" class="font-display font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}">
+                                    <span class="text-[11px] text-slate-400">Subtotal</span>
+                                    <span id="sub-mob-${product.id}" class="font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}">
                                         ${formatRupiah(subtotal)}
                                     </span>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2.5 md:contents">
-                                <div class="md:col-span-2 bg-slate-50 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-slate-200/70 md:border-0">
-                                    <label class="block md:hidden text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 text-center">Dibawa</label>
+                                <div class="md:col-span-2 bg-slate-50 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-slate-200 md:border-0">
+                                    <label class="block md:hidden text-[11px] font-semibold text-slate-500 uppercase mb-1 text-center">Dibawa</label>
                                     <div class="flex items-center justify-center gap-1">
-                                        <button type="button" onclick="adjustQty('${product.id}', 'brought', -1)" aria-label="Kurangi dibawa" class="w-9 h-9 rounded-xl bg-white md:bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border border-slate-200 md:border-0 text-slate-700 font-bold flex items-center justify-center transition-colors touch-manipulation">
+                                        <button type="button" onclick="adjustQty('${product.id}', 'brought', -1)" aria-label="Kurangi dibawa" class="w-9 h-9 rounded-xl bg-white md:bg-slate-100 border border-slate-200 md:border-0 text-slate-700 font-bold flex items-center justify-center">
                                             <i data-lucide="minus" class="w-4 h-4"></i>
                                         </button>
                                         <input type="number" min="0" inputmode="numeric"
@@ -977,17 +1214,17 @@
                                             value="${brought === 0 ? '' : brought}"
                                             placeholder="0"
                                             oninput="setQty('${product.id}', 'brought', this.value)"
-                                            class="w-12 h-9 text-center font-display font-bold text-base text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                        <button type="button" onclick="adjustQty('${product.id}', 'brought', 1)" aria-label="Tambah dibawa" class="w-9 h-9 rounded-xl bg-brand-100 hover:bg-brand-200 active:bg-brand-300 text-brand-800 font-bold flex items-center justify-center transition-colors touch-manipulation">
+                                            class="w-12 h-9 text-center font-bold text-base text-slate-900 bg-white border border-slate-200 rounded-xl">
+                                        <button type="button" onclick="adjustQty('${product.id}', 'brought', 1)" aria-label="Tambah dibawa" class="w-9 h-9 rounded-xl bg-brand-100 text-brand-800 font-bold flex items-center justify-center">
                                             <i data-lucide="plus" class="w-4 h-4"></i>
                                         </button>
                                     </div>
                                 </div>
 
-                                <div class="md:col-span-2 bg-amber-50/50 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-amber-200/60 md:border-0">
-                                    <label class="block md:hidden text-[11px] font-semibold text-amber-700 uppercase tracking-wider mb-1 text-center">Sisa</label>
+                                <div class="md:col-span-2 bg-amber-50 md:bg-transparent p-2.5 md:p-0 rounded-xl border border-amber-200 md:border-0">
+                                    <label class="block md:hidden text-[11px] font-semibold text-amber-700 uppercase mb-1 text-center">Sisa</label>
                                     <div class="flex items-center justify-center gap-1">
-                                        <button type="button" onclick="adjustQty('${product.id}', 'leftover', -1)" aria-label="Kurangi sisa" class="w-9 h-9 rounded-xl bg-white md:bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border border-slate-200 md:border-0 text-slate-700 font-bold flex items-center justify-center transition-colors touch-manipulation">
+                                        <button type="button" onclick="adjustQty('${product.id}', 'leftover', -1)" aria-label="Kurangi sisa" class="w-9 h-9 rounded-xl bg-white md:bg-slate-100 border border-slate-200 md:border-0 text-slate-700 font-bold flex items-center justify-center">
                                             <i data-lucide="minus" class="w-4 h-4"></i>
                                         </button>
                                         <input type="number" min="0" inputmode="numeric"
@@ -995,30 +1232,30 @@
                                             value="${leftover === 0 ? '' : leftover}"
                                             placeholder="0"
                                             oninput="setQty('${product.id}', 'leftover', this.value)"
-                                            class="w-12 h-9 text-center font-display font-bold text-base text-amber-800 bg-white border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                        <button type="button" onclick="adjustQty('${product.id}', 'leftover', 1)" aria-label="Tambah sisa" class="w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 active:bg-amber-300 text-amber-900 font-bold flex items-center justify-center transition-colors touch-manipulation">
+                                            class="w-12 h-9 text-center font-bold text-base text-amber-800 bg-white border border-amber-200 rounded-xl">
+                                        <button type="button" onclick="adjustQty('${product.id}', 'leftover', 1)" aria-label="Tambah sisa" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center">
                                             <i data-lucide="plus" class="w-4 h-4"></i>
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="md:col-span-2 flex items-center justify-between md:justify-center bg-emerald-50/70 md:bg-transparent px-3 py-2 md:p-0 rounded-xl">
+                            <div class="md:col-span-2 flex items-center justify-between md:justify-center bg-emerald-50 md:bg-transparent px-3 py-2 md:p-0 rounded-xl">
                                 <span class="md:hidden text-xs font-semibold text-emerald-800">Terjual:</span>
-                                <span id="sold-${product.id}" class="inline-flex items-center justify-center min-w-[3.25rem] px-2.5 py-1 rounded-lg font-display font-extrabold text-sm ${sold > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}">
+                                <span id="sold-${product.id}" class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg font-extrabold text-sm ${sold > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}">
                                     ${sold} pcs
                                 </span>
                             </div>
 
                             <div class="hidden md:block md:col-span-2 text-right">
-                                <span id="sub-desk-${product.id}" class="font-display font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}">
+                                <span id="sub-desk-${product.id}" class="font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}">
                                     ${formatRupiah(subtotal)}
                                 </span>
                             </div>
                         </div>
 
                         <p id="warn-${product.id}" class="${hasWarning ? 'flex' : 'hidden'} text-xs text-rose-600 font-medium mt-2 items-center gap-1">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i>
                             Sisa melebihi jumlah yang dibawa! Periksa kembali angka input.
                         </p>
                     </div>
@@ -1026,47 +1263,37 @@
             }).join('');
         }
 
-        // =========================================================================
-        // 4. KALKULASI OTOMATIS & UPDATE INPUT
-        // =========================================================================
         function ensureItemEntry(resellerId, productId) {
             const rec = ensureResellerRecord(resellerId);
-            if (!rec.items[productId]) {
-                rec.items[productId] = { brought: 0, leftover: 0 };
-            }
+            if (!rec.items[productId]) rec.items[productId] = { brought: 0, leftover: 0 };
             return rec.items[productId];
         }
 
         function adjustQty(productId, field, delta) {
             const activeId = appState.activeTab;
             const entry = ensureItemEntry(activeId, productId);
-            const currentVal = parseInt(entry[field], 10) || 0;
-            const newVal = Math.max(0, currentVal + delta);
+            const newVal = Math.max(0, (parseInt(entry[field], 10) || 0) + delta);
             entry[field] = newVal;
 
             saveState();
-
             const inputEl = document.getElementById(`inp-${field}-${productId}`);
-            if (inputEl) {
-                inputEl.value = newVal === 0 ? '' : newVal;
-            }
+            if (inputEl) inputEl.value = newVal === 0 ? '' : newVal;
             updateSingleProductRowUI(productId);
             updateSummaries();
             renderResellerTabs();
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function setQty(productId, field, rawValue) {
             const activeId = appState.activeTab;
             const entry = ensureItemEntry(activeId, productId);
-            const parsed = Math.max(0, parseInt(rawValue, 10) || 0);
-            entry[field] = parsed;
+            entry[field] = Math.max(0, parseInt(rawValue, 10) || 0);
 
             saveState();
             updateSingleProductRowUI(productId);
             updateSummaries();
             renderResellerTabs();
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function updateSingleProductRowUI(productId) {
@@ -1082,30 +1309,26 @@
             const hasWarning = leftover > brought;
 
             const rowEl = document.getElementById(`row-${productId}`);
-            if (rowEl) {
-                rowEl.className = `bg-white rounded-2xl p-4 sm:px-5 sm:py-3.5 border ${hasWarning ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/90'} shadow-xs transition-all`;
-            }
+            if (rowEl) rowEl.className = `bg-white rounded-2xl p-4 sm:px-5 sm:py-3.5 border ${hasWarning ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} shadow-xs transition-all`;
 
             const warnEl = document.getElementById(`warn-${productId}`);
-            if (warnEl) {
-                warnEl.className = `${hasWarning ? 'flex' : 'hidden'} text-xs text-rose-600 font-medium mt-2 items-center gap-1`;
-            }
+            if (warnEl) warnEl.className = `${hasWarning ? 'flex' : 'hidden'} text-xs text-rose-600 font-medium mt-2 items-center gap-1`;
 
             const soldEl = document.getElementById(`sold-${productId}`);
             if (soldEl) {
                 soldEl.textContent = `${sold} pcs`;
-                soldEl.className = `inline-flex items-center justify-center min-w-[3.25rem] px-2.5 py-1 rounded-lg font-display font-extrabold text-sm ${sold > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}`;
+                soldEl.className = `inline-flex items-center justify-center px-2.5 py-1 rounded-lg font-extrabold text-sm ${sold > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}`;
             }
 
             const subMob = document.getElementById(`sub-mob-${productId}`);
             const subDesk = document.getElementById(`sub-desk-${productId}`);
             if (subMob) {
                 subMob.textContent = formatRupiah(subtotal);
-                subMob.className = `font-display font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}`;
+                subMob.className = `font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}`;
             }
             if (subDesk) {
                 subDesk.textContent = formatRupiah(subtotal);
-                subDesk.className = `font-display font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}`;
+                subDesk.className = `font-bold text-base ${subtotal > 0 ? 'text-emerald-600' : 'text-slate-400'}`;
             }
         }
 
@@ -1114,10 +1337,7 @@
             const itemsData = rec.items || {};
             const hiddenSet = new Set(rec.hiddenProductIds || []);
 
-            let totalBrought = 0;
-            let totalLeftover = 0;
-            let totalSold = 0;
-            let grandTotal = 0;
+            let totalBrought = 0, totalLeftover = 0, totalSold = 0, grandTotal = 0;
 
             appState.products.forEach(product => {
                 if (hiddenSet.has(product.id)) return;
@@ -1144,15 +1364,12 @@
             document.getElementById('grandTotalRevenue').textContent = formatRupiah(activeTotals.grandTotal);
         }
 
-        // =========================================================================
-        // 5. KELOLA PRODUK
-        // =========================================================================
         function openProductModal() {
             renderManageProductList();
             const modal = document.getElementById('productModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function closeProductModal() {
@@ -1165,48 +1382,41 @@
         function renderManageProductList() {
             const listEl = document.getElementById('manageProductList');
             if (appState.products.length === 0) {
-                listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-6">Daftar produk kosong. Tambahkan produk di atas.</p>`;
+                listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-5">Daftar produk kosong. Tambahkan produk di atas.</p>`;
                 return;
             }
 
             listEl.innerHTML = appState.products.map(prod => `
-                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <div class="flex-1 min-w-0">
                         <input type="text" value="${escapeHtml(prod.name)}"
                             onchange="updateProductField('${prod.id}', 'name', this.value)"
-                            class="w-full font-semibold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-brand-500 focus:outline-none truncate">
+                            class="w-full font-semibold text-sm text-slate-900 bg-transparent border-b border-transparent truncate">
                         <div class="flex items-center gap-1 mt-1">
                             <span class="text-xs text-slate-400">Rp</span>
                             <input type="number" min="100" step="50" value="${prod.price}"
                                 onchange="updateProductField('${prod.id}', 'price', this.value)"
-                                class="w-24 text-xs font-semibold text-brand-700 bg-white border border-slate-200 rounded-md px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-brand-500">
+                                class="w-24 text-xs font-semibold text-brand-700 bg-white border border-slate-200 rounded-md px-2 py-0.5">
                         </div>
                     </div>
-                    <button type="button" onclick="deleteProduct('${prod.id}')" title="Hapus produk" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                    <button type="button" onclick="deleteProduct('${prod.id}')" title="Hapus produk" class="p-2 rounded-lg text-rose-600 bg-rose-50">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
             `).join('');
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function handleAddProduct(event) {
             event.preventDefault();
             const nameInput = document.getElementById('newProductName');
             const priceInput = document.getElementById('newProductPrice');
-
             const name = nameInput.value.trim();
             const price = parseInt(priceInput.value, 10);
-
             if (!name || isNaN(price) || price <= 0) return;
 
-            appState.products.push({
-                id: 'prod_' + Date.now(),
-                name: name,
-                price: price
-            });
+            appState.products.push({ id: 'prod_' + Date.now(), name, price });
             saveState();
-
             nameInput.value = '';
             priceInput.value = '';
             renderManageProductList();
@@ -1216,7 +1426,6 @@
         function updateProductField(productId, field, value) {
             const product = appState.products.find(p => p.id === productId);
             if (!product) return;
-
             if (field === 'name') {
                 const trimmed = value.trim();
                 if (trimmed) product.name = trimmed;
@@ -1231,35 +1440,23 @@
         function deleteProduct(productId) {
             const product = appState.products.find(p => p.id === productId);
             if (!product) return;
-
-            openConfirmDialog(
-                'Hapus Produk?',
-                `Produk "${product.name}" akan dihapus dari semua daftar.`,
-                () => {
-                    appState.products = appState.products.filter(p => p.id !== productId);
-                    saveState();
-                    renderManageProductList();
-                    showToast(`Produk "${product.name}" dihapus.`);
-                }
-            );
+            openConfirmDialog('Hapus Produk?', `Produk "${product.name}" akan dihapus dari semua daftar.`, () => {
+                appState.products = appState.products.filter(p => p.id !== productId);
+                saveState();
+                renderManageProductList();
+                showToast(`Produk "${product.name}" dihapus.`);
+            });
         }
 
         function confirmRestoreDefaults() {
-            openConfirmDialog(
-                'Reset ke 8 Produk Awal?',
-                'Daftar produk akan dikembalikan ke 8 kue awal.',
-                () => {
-                    appState.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-                    saveState();
-                    renderManageProductList();
-                    showToast('8 produk awal dipulihkan.');
-                }
-            );
+            openConfirmDialog('Reset ke 8 Produk Awal?', 'Daftar produk akan dikembalikan ke 8 kue awal.', () => {
+                appState.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                saveState();
+                renderManageProductList();
+                showToast('8 produk awal dipulihkan.');
+            });
         }
 
-        // =========================================================================
-        // 6. FORMAT LAPORAN WA SEDERHANA & RESET HARI BARU
-        // =========================================================================
         function generateReceiptText() {
             const activeId = appState.activeTab;
             const resellerName = getResellerMap()[activeId]?.name || 'Penjual';
@@ -1276,7 +1473,6 @@
             ];
 
             let hasSoldItem = false;
-
             appState.products.forEach(product => {
                 if (hiddenSet.has(product.id)) return;
                 const entry = itemsData[product.id];
@@ -1286,21 +1482,17 @@
                     const sold = Math.max(0, brought - leftover);
                     if (sold > 0) {
                         hasSoldItem = true;
-                        const subtotal = sold * product.price;
-                        lines.push(`${product.name}: ${sold} pcs = ${formatRupiah(subtotal)}`);
+                        lines.push(`${product.name}: ${sold} pcs = ${formatRupiah(sold * product.price)}`);
                     }
                 }
             });
 
-            if (!hasSoldItem) {
-                lines.push(`Belum ada kue terjual.`);
-            }
+            if (!hasSoldItem) lines.push(`Belum ada kue terjual.`);
 
             const totals = calculateResellerTotals(activeId);
             lines.push(`------------------------`);
             lines.push(`Total Kue: *${totals.totalSold} pcs*`);
             lines.push(`*TOTAL SETORAN: ${formatRupiah(totals.grandTotal)}*`);
-
             return lines.join('\n');
         }
 
@@ -1312,7 +1504,6 @@
             tempTextArea.style.left = '-9999px';
             document.body.appendChild(tempTextArea);
             tempTextArea.select();
-
             try {
                 document.execCommand('copy');
                 const resellerName = getResellerMap()[appState.activeTab]?.name || 'Penjual';
@@ -1332,10 +1523,7 @@
             const hiddenSet = new Set(rec.hiddenProductIds || []);
 
             const snapshotItems = [];
-            let totalBrought = 0;
-            let totalLeftover = 0;
-            let totalSold = 0;
-            let grandTotal = 0;
+            let totalBrought = 0, totalLeftover = 0, totalSold = 0, grandTotal = 0;
 
             appState.products.forEach(product => {
                 if (hiddenSet.has(product.id)) return;
@@ -1346,14 +1534,7 @@
                     if (brought > 0 || leftover > 0) {
                         const sold = Math.max(0, brought - leftover);
                         const subtotal = sold * product.price;
-                        snapshotItems.push({
-                            name: product.name,
-                            price: product.price,
-                            brought,
-                            leftover,
-                            sold,
-                            subtotal
-                        });
+                        snapshotItems.push({ name: product.name, price: product.price, brought, leftover, sold, subtotal });
                         totalBrought += brought;
                         totalLeftover += leftover;
                         totalSold += sold;
@@ -1367,45 +1548,36 @@
                 ? `Laporan ${resellerName} (${totalSold} pcs terjual • ${formatRupiah(grandTotal)}) akan disimpan ke Buku Besar, lalu angka direset ke 0.`
                 : `Semua angka Dibawa & Sisa untuk ${resellerName} akan dikosongkan menjadi 0.`;
 
-            openConfirmDialog(
-                `Reset Hari Baru (${resellerName})?`,
-                dialogDesc,
-                () => {
-                    if (hasData) {
-                        const now = new Date();
-                        const yyyy = now.getFullYear();
-                        const mm = String(now.getMonth() + 1).padStart(2, '0');
-                        const dd = String(now.getDate()).padStart(2, '0');
-                        const hh = String(now.getHours()).padStart(2, '0');
-                        const min = String(now.getMinutes()).padStart(2, '0');
+            openConfirmDialog(`Reset Hari Baru (${resellerName})?`, dialogDesc, () => {
+                if (hasData) {
+                    const now = new Date();
+                    const yyyy = now.getFullYear();
+                    const mm = String(now.getMonth() + 1).padStart(2, '0');
+                    const dd = String(now.getDate()).padStart(2, '0');
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const min = String(now.getMinutes()).padStart(2, '0');
 
-                        appState.ledger.unshift({
-                            id: 'ldg_' + Date.now(),
-                            dateKey: `${yyyy}-${mm}-${dd}`,
-                            timeStr: `${hh}:${min}`,
-                            resellerId: resellerId,
-                            resellerName: resellerName,
-                            totalBrought,
-                            totalLeftover,
-                            totalSold,
-                            grandTotal,
-                            items: snapshotItems
-                        });
-                    }
-
-                    appState.records[resellerId] = { items: {}, hiddenProductIds: rec.hiddenProductIds || [] };
-                    saveState();
-                    renderApp();
-                    showToast(hasData
-                        ? `Tersimpan ke Buku Besar & ${resellerName} direset!`
-                        : `Data ${resellerName} berhasil direset.`);
+                    appState.ledger.unshift({
+                        id: 'ldg_' + Date.now(),
+                        dateKey: `${yyyy}-${mm}-${dd}`,
+                        timeStr: `${hh}:${min}`,
+                        resellerId,
+                        resellerName,
+                        totalBrought,
+                        totalLeftover,
+                        totalSold,
+                        grandTotal,
+                        items: snapshotItems
+                    });
                 }
-            );
+
+                appState.records[resellerId] = { items: {}, hiddenProductIds: rec.hiddenProductIds || [] };
+                saveState();
+                renderApp();
+                showToast(hasData ? `Tersimpan ke Buku Besar & ${resellerName} direset!` : `Data ${resellerName} berhasil direset.`);
+            });
         }
 
-        // =========================================================================
-        // 6B. HALAMAN BUKU BESAR AKUNTANSI, KALENDER & EDIT TANGGAL
-        // =========================================================================
         function toggleView(viewName) {
             uiState.currentView = viewName;
             const trackerView = document.getElementById('mainTrackerView');
@@ -1415,31 +1587,28 @@
             if (viewName === 'ledger') {
                 trackerView.classList.add('hidden');
                 ledgerView.classList.remove('hidden');
-                btnOpenLedger.className = 'inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors touch-manipulation';
+                btnOpenLedger.className = 'inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors';
                 renderLedgerView();
             } else {
                 ledgerView.classList.add('hidden');
                 trackerView.classList.remove('hidden');
-                btnOpenLedger.className = 'inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 border border-amber-200/80 font-semibold text-xs sm:text-sm transition-colors touch-manipulation';
+                btnOpenLedger.className = 'inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm transition-colors';
                 renderApp();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function renderLedgerFilterButtons() {
             const container = document.getElementById('ledgerFilterContainer');
             const options = [{ id: 'all', name: 'Semua' }, ...appState.resellers];
-
-            if (!options.some(o => o.id === uiState.ledgerFilter)) {
-                uiState.ledgerFilter = 'all';
-            }
+            if (!options.some(o => o.id === uiState.ledgerFilter)) uiState.ledgerFilter = 'all';
 
             container.innerHTML = options.map(opt => {
                 const active = uiState.ledgerFilter === opt.id;
                 const cls = active
                     ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-xs'
-                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800';
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600';
                 return `<button type="button" onclick="setLedgerFilter('${opt.id}')" class="${cls}">${escapeHtml(opt.name)}</button>`;
             }).join('');
         }
@@ -1452,13 +1621,8 @@
         function changeLedgerMonth(delta) {
             let m = uiState.calendarMonth + delta;
             let y = uiState.calendarYear;
-            if (m < 0) {
-                m = 11;
-                y -= 1;
-            } else if (m > 11) {
-                m = 0;
-                y += 1;
-            }
+            if (m < 0) { m = 11; y -= 1; }
+            else if (m > 11) { m = 0; y += 1; }
             uiState.calendarMonth = m;
             uiState.calendarYear = y;
             uiState.selectedDate = null;
@@ -1479,29 +1643,17 @@
 
         function renderLedgerView() {
             renderLedgerFilterButtons();
-
             const year = uiState.calendarYear;
             const month = uiState.calendarMonth;
             const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-
             const monthDate = new Date(year, month, 1);
-            document.getElementById('calendarMonthLabel').textContent = monthDate.toLocaleDateString('id-ID', {
-                month: 'long',
-                year: 'numeric'
-            });
+            document.getElementById('calendarMonthLabel').textContent = monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 
-            const filteredByReseller = appState.ledger.filter(entry =>
-                uiState.ledgerFilter === 'all' || entry.resellerId === uiState.ledgerFilter
-            );
+            const filteredByReseller = appState.ledger.filter(entry => uiState.ledgerFilter === 'all' || entry.resellerId === uiState.ledgerFilter);
+            const monthEntries = filteredByReseller.filter(entry => entry.dateKey && entry.dateKey.startsWith(monthPrefix));
 
-            const monthEntries = filteredByReseller.filter(entry =>
-                entry.dateKey && entry.dateKey.startsWith(monthPrefix)
-            );
-
-            let sumSold = 0;
-            let sumRev = 0;
+            let sumSold = 0, sumRev = 0;
             const revenueByDate = {};
-
             monthEntries.forEach(e => {
                 sumSold += Number(e.totalSold) || 0;
                 sumRev += Number(e.grandTotal) || 0;
@@ -1518,26 +1670,18 @@
             const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
             let calHtml = '';
-            for (let i = 0; i < firstDayOfWeek; i++) {
-                calHtml += `<div class="h-11"></div>`;
-            }
-
+            for (let i = 0; i < firstDayOfWeek; i++) calHtml += `<div class="h-11"></div>`;
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
                 const hasData = revenueByDate[dateKey] !== undefined;
                 const isSelected = uiState.selectedDate === dateKey;
                 const isToday = todayKey === dateKey;
 
-                let btnClass = 'h-11 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition-all relative border ';
-                if (isSelected) {
-                    btnClass += 'bg-brand-600 text-white border-brand-600 shadow-xs';
-                } else if (hasData) {
-                    btnClass += 'bg-emerald-50/90 text-emerald-900 border-emerald-200 hover:bg-emerald-100';
-                } else if (isToday) {
-                    btnClass += 'bg-slate-100 text-slate-900 border-slate-300';
-                } else {
-                    btnClass += 'bg-white text-slate-600 border-transparent hover:bg-slate-50';
-                }
+                let btnClass = 'h-11 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition-all border ';
+                if (isSelected) btnClass += 'bg-brand-600 text-white border-brand-600 shadow-xs';
+                else if (hasData) btnClass += 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                else if (isToday) btnClass += 'bg-slate-100 text-slate-900 border-slate-300';
+                else btnClass += 'bg-white text-slate-600 border-transparent';
 
                 calHtml += `
                     <button type="button" onclick="selectLedgerDate('${dateKey}')" class="${btnClass}">
@@ -1557,29 +1701,23 @@
                 document.getElementById('journalHeading').textContent = `Jurnal Bulan ${monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
             }
 
-            const displayedEntries = uiState.selectedDate
-                ? monthEntries.filter(e => e.dateKey === uiState.selectedDate)
-                : monthEntries;
-
+            const displayedEntries = uiState.selectedDate ? monthEntries.filter(e => e.dateKey === uiState.selectedDate) : monthEntries;
             const container = document.getElementById('ledgerEntriesContainer');
             if (displayedEntries.length === 0) {
                 container.innerHTML = `
-                    <div class="p-8 text-center space-y-2">
-                        <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                            <i data-lucide="book-x" class="w-5 h-5"></i>
-                        </div>
+                    <div class="p-5 text-center space-y-2">
                         <p class="text-sm font-semibold text-slate-700">Belum ada catatan di Buku Besar</p>
-                        <p class="text-xs text-slate-400 max-w-xs mx-auto">Data akan masuk otomatis ke sini saat menekan <strong>Reset Hari Baru</strong>.</p>
+                        <p class="text-xs text-slate-400">Data akan masuk otomatis ke sini saat menekan <strong>Reset Hari Baru</strong>.</p>
                     </div>
                 `;
-                lucide.createIcons();
+                safeRefreshIcons();
                 return;
             }
 
             container.innerHTML = displayedEntries.map(entry => {
                 const isMalilis = entry.resellerId === 'malilis';
                 return `
-                    <div onclick="openLedgerDetailModal('${entry.id}')" class="p-4 sm:px-5 hover:bg-slate-50 active:bg-slate-100 cursor-pointer transition-colors flex items-center justify-between gap-3">
+                    <div onclick="openLedgerDetailModal('${entry.id}')" class="p-4 sm:px-5 cursor-pointer transition-colors flex items-center justify-between gap-3">
                         <div class="min-w-0 space-y-1">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isMalilis ? 'bg-brand-100 text-brand-800' : 'bg-sky-100 text-sky-800'}">
@@ -1595,7 +1733,7 @@
                         </div>
                         <div class="text-right shrink-0 flex items-center gap-2">
                             <div>
-                                <span class="font-display font-extrabold text-sm sm:text-base text-emerald-600 block">${formatRupiah(entry.grandTotal)}</span>
+                                <span class="font-extrabold text-sm sm:text-base text-emerald-600">${formatRupiah(entry.grandTotal)}</span>
                                 <span class="text-[10px] text-slate-400">Rincian / Ubah Tgl</span>
                             </div>
                             <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
@@ -1603,8 +1741,7 @@
                     </div>
                 `;
             }).join('');
-
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function updateLedgerEntryDate(entryId) {
@@ -1633,18 +1770,17 @@
             const isMalilis = entry.resellerId === 'malilis';
             const badge = document.getElementById('detailModalBadge');
             badge.textContent = entry.resellerName;
-            badge.className = `text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${isMalilis ? 'bg-brand-100 text-brand-800' : 'bg-sky-100 text-sky-800'}`;
-
+            badge.className = `text-[11px] font-bold uppercase px-2 py-0.5 rounded-md ${isMalilis ? 'bg-brand-100 text-brand-800' : 'bg-sky-100 text-sky-800'}`;
             document.getElementById('detailModalDate').textContent = `${formatIndoDate(entry.dateKey)} (${entry.timeStr || ''})`;
 
             const dateEditorHtml = `
-                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 space-y-2">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                     <label for="editLedgerDateInput" class="block text-xs font-bold text-amber-900">Ubah Tanggal Catatan</label>
                     <div class="flex items-center gap-2">
                         <input type="date" id="editLedgerDateInput" value="${escapeHtml(entry.dateKey || '')}"
-                            class="flex-1 px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            class="flex-1 px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm font-semibold text-slate-900">
                         <button type="button" onclick="updateLedgerEntryDate('${entry.id}')"
-                            class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors shrink-0">
+                            class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0">
                             Simpan Tanggal
                         </button>
                     </div>
@@ -1652,45 +1788,41 @@
             `;
 
             const itemsHtml = (entry.items || []).map(item => `
-                <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
                     <div>
                         <p class="font-semibold text-slate-900">${escapeHtml(item.name)}</p>
                         <p class="text-xs text-slate-500">Laku <strong>${item.sold} pcs</strong> × ${formatRupiah(item.price)}</p>
                     </div>
-                    <span class="font-display font-bold text-slate-800">${formatRupiah(item.subtotal)}</span>
+                    <span class="font-bold text-slate-800">${formatRupiah(item.subtotal)}</span>
                 </div>
             `).join('');
 
             document.getElementById('detailModalBody').innerHTML = `
                 ${dateEditorHtml}
-                <div class="divide-y divide-slate-100">${itemsHtml}</div>
+                <div>${itemsHtml}</div>
                 <div class="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] text-slate-400 block">Total Terjual: ${entry.totalSold} pcs</span>
+                        <span class="text-[11px] text-slate-400">Total Terjual: ${entry.totalSold} pcs</span>
                         <span class="text-xs font-bold text-brand-400">TOTAL SETORAN</span>
                     </div>
-                    <span class="font-display font-extrabold text-lg text-emerald-400">${formatRupiah(entry.grandTotal)}</span>
+                    <span class="font-extrabold text-lg text-emerald-400">${formatRupiah(entry.grandTotal)}</span>
                 </div>
             `;
 
             document.getElementById('btnDeleteLedgerEntry').onclick = () => {
                 closeLedgerDetailModal();
-                openConfirmDialog(
-                    'Hapus Catatan Buku Besar?',
-                    `Catatan setoran ${entry.resellerName} tanggal ${formatIndoDate(entry.dateKey)} akan dihapus permanen.`,
-                    () => {
-                        appState.ledger = appState.ledger.filter(e => e.id !== entry.id);
-                        saveState();
-                        renderApp();
-                        showToast('Catatan Buku Besar dihapus.');
-                    }
-                );
+                openConfirmDialog('Hapus Catatan Buku Besar?', `Catatan setoran ${entry.resellerName} tanggal ${formatIndoDate(entry.dateKey)} akan dihapus permanen.`, () => {
+                    appState.ledger = appState.ledger.filter(e => e.id !== entry.id);
+                    saveState();
+                    renderApp();
+                    showToast('Catatan Buku Besar dihapus.');
+                });
             };
 
             const modal = document.getElementById('ledgerDetailModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function closeLedgerDetailModal() {
@@ -1699,20 +1831,16 @@
             modal.classList.remove('flex');
         }
 
-        // =========================================================================
-        // 7. DIALOG KONFIRMASI & TOAST NOTIFIKASI
-        // =========================================================================
         let pendingConfirmCallback = null;
 
         function openConfirmDialog(title, message, onConfirm) {
             document.getElementById('confirmTitle').textContent = title;
             document.getElementById('confirmMessage').textContent = message;
             pendingConfirmCallback = onConfirm;
-
             const dialog = document.getElementById('confirmDialog');
             dialog.classList.remove('hidden');
             dialog.classList.add('flex');
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function closeConfirmDialog() {
@@ -1723,9 +1851,7 @@
         }
 
         document.getElementById('confirmActionBtn').addEventListener('click', () => {
-            if (typeof pendingConfirmCallback === 'function') {
-                pendingConfirmCallback();
-            }
+            if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
             closeConfirmDialog();
         });
 
@@ -1735,7 +1861,6 @@
             document.getElementById('toastMessage').textContent = message;
             toast.classList.remove('opacity-0', 'translate-y-2');
             toast.classList.add('opacity-100', 'translate-y-0');
-
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
@@ -1743,31 +1868,21 @@
             }, 2500);
         }
 
-        // =========================================================================
-        // 8. INISIALISASI AUTH, PENYIMPANAN & SERVICE WORKER
-        // =========================================================================
-        window.addEventListener('beforeunload', () => {
-            saveLocalState();
-        });
-
+        window.addEventListener('beforeunload', () => saveLocalState());
         window.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') {
-                saveLocalState();
-            }
+            if (document.visibilityState === 'hidden') saveLocalState();
         });
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
-                    console.error('Gagal mendaftarkan Service Worker:', err);
-                });
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
             showMainApp();
-            lucide.createIcons();
+            safeRefreshIcons();
 
             auth.onAuthStateChanged((user) => {
                 currentUser = user;
