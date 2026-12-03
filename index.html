@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Penjualan">
 
-    <!-- Tailwind CSS (Opsional saat online, sudah ada CSS bawaan penuh di bawah) -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -72,7 +72,6 @@
             -moz-appearance: textfield;
         }
 
-        /* Layout & Utilitas Utama */
         .hidden { display: none !important; }
         .flex { display: flex; }
         .flex-1 { flex: 1 1 0%; }
@@ -814,6 +813,12 @@
             }
         }
 
+        function isTypingInProductField() {
+            const activeEl = document.activeElement;
+            const listEl = document.getElementById('productListContainer');
+            return Boolean(activeEl && activeEl.tagName === 'INPUT' && listEl && listEl.contains(activeEl));
+        }
+
         function getResellerMap() {
             const map = {};
             (appState.resellers || []).forEach(r => { map[r.id] = r; });
@@ -893,9 +898,9 @@
             badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isError ? 'bg-amber-500' : 'bg-emerald-500'}"></span>${text}`;
         }
 
-        function saveState() {
+        function saveState(skipCloudSync = false) {
             saveLocalState();
-            if (isApplyingRemoteSnapshot) return;
+            if (isApplyingRemoteSnapshot || skipCloudSync) return;
             const docRef = getUserDocRef();
             if (!docRef) return;
 
@@ -922,7 +927,11 @@
                     isApplyingRemoteSnapshot = true;
                     appState = remoteData;
                     saveLocalState();
-                    renderApp();
+                    if (!isTypingInProductField()) {
+                        renderApp();
+                    } else {
+                        updateSummaries();
+                    }
                     isApplyingRemoteSnapshot = false;
                     setSyncBadgeText('Tersinkron');
                 } else if (hasMeaningfulData(appState)) {
@@ -933,12 +942,12 @@
                         setSyncBadgeText('Tersinkron');
                         showToast('Data lama disinkronkan ke akun!');
                     }).catch(() => setSyncBadgeText('Mode Offline', true));
-                } else {
+                } else if (!isTypingInProductField()) {
                     renderApp();
                 }
             }, () => {
                 setSyncBadgeText('Mode Offline', true);
-                renderApp();
+                if (!isTypingInProductField()) renderApp();
             });
         }
 
@@ -1289,7 +1298,7 @@
             const entry = ensureItemEntry(activeId, productId);
             entry[field] = Math.max(0, parseInt(rawValue, 10) || 0);
 
-            saveState();
+            saveLocalState();
             updateSingleProductRowUI(productId);
             updateSummaries();
         }
@@ -1305,9 +1314,6 @@
             const sold = Math.max(0, brought - leftover);
             const subtotal = sold * product.price;
             const hasWarning = leftover > brought;
-
-            const rowEl = document.getElementById(`row-${productId}`);
-            if (rowEl) rowEl.className = `bg-white rounded-2xl p-4 sm:px-5 sm:py-3.5 border ${hasWarning ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} shadow-xs transition-all`;
 
             const warnEl = document.getElementById(`warn-${productId}`);
             if (warnEl) warnEl.className = `${hasWarning ? 'flex' : 'hidden'} text-xs text-rose-600 font-medium mt-2 items-center gap-1`;
@@ -1866,9 +1872,9 @@
             }, 2500);
         }
 
-        window.addEventListener('beforeunload', () => saveLocalState());
+        window.addEventListener('beforeunload', () => saveState());
         window.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') saveLocalState();
+            if (document.visibilityState === 'hidden') saveState();
         });
 
         if ('serviceWorker' in navigator) {
@@ -1893,7 +1899,7 @@
                         unsubscribeFirestore = null;
                     }
                     setSyncBadgeText('Mode Offline');
-                    renderApp();
+                    if (!isTypingInProductField()) renderApp();
                 }
             });
         });
