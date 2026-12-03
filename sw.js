@@ -1,4 +1,4 @@
-const CACHE_NAME = 'penjualan-offline-v7';
+const CACHE_NAME = 'penjualan-offline-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
